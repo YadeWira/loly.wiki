@@ -49,8 +49,10 @@ reports stream size/ratio/overhead/timings in a JSON report. `WARN` marks cases 
 the original decoder fails (e.g. `-dt0` type `0x3e`, known original defect).
 See `docs/encode-testing.md`.
 
-Current `main` results: **20/20** quick PASS with all three decoders (1.66 MB → 1.30 MB,
-ratio 0.7787) and **71/71** full corpus (8.51 MB → 1.83 MB, ratio 0.2152).
+Current `main` results: **20/20** quick PASS with all three decoders (1.66 MB → 1.18 MB,
+ratio 0.7099) and **71/71** full corpus (8.51 MB → 1.58 MB, ratio 0.1856). The encoder
+differential fuzz tool `tests/extra/encode_fuzz.py` passed 167/167 cases (24/24 original
+oracle, deterministic 167/167, no leaks/crashes); see `docs/re/encode-fuzz-notes.md`.
 
 ## Fuzz and robustness tools
 
@@ -60,6 +62,8 @@ ratio 0.7787) and **71/71** full corpus (8.51 MB → 1.83 MB, ratio 0.2152).
   timeouts/signals/tracebacks/partial or unbounded output.
 - `tests/extra/feature_probes.py` — 88 deterministic feature-gap probes (block boundaries,
   mtt0/mtt1 cases, ldmf thresholds, `dtw`, DXT3/DXT5/DXT1 selectors, `gmXY`, `pc`, etc.).
+- `tests/extra/encode_fuzz.py` — encoder differential/robustness fuzz (random inputs and
+  option combinations, `loly`/refdec/oracle roundtrips, determinism, temp cleanup, CLI).
 
 Results and repros are logged in `docs/re/fuzz-notes.md`. The `-dt0 -pc3/-pc4` row bug and
 the DXT5 `dmY=4` cost bug were both found by these tools and fixed.

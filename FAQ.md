@@ -44,14 +44,16 @@ damaged stream can decode to wrong bytes undetected. `loly t` verifies safe deco
 **What about `loly a` (compression)?**
 v0.1.0 is decoder-only. On `main`, `loly a` compresses with a real C codec core: type-0
 chunks, literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw fallback, multi-block and
-`mtt0`/`mtt1` framing. Detection/special models in C, optimal parsing, `ldmf` and
-multithreading are in progress; see [[Progress]].
+`mtt0`/`mtt1` framing, plus C special-model/detection encoding (DXT1/3/5, raw 8/16/24/32,
+o1 contexts) with conservative auto-selection. C optimal parsing, `ldmf` and multithreading
+are in progress; see [[Progress]].
 
 **What is the compression ratio?**
-Current C encoder: 8.51 MB corpus → 1.83 MB (ratio 0.2152; 20/20 quick cases with the
-original oracle). The Python special-model prototype already matches or beats the original
-on synthetic raw/DXT data, but its C port and a price-based optimal parser are still
-pending; full benchmarks will follow in later releases.
+Current C encoder with detection models: 8.51 MB corpus → 1.58 MB (**ratio 0.1856**;
+20/20 quick cases with the original oracle, ratio 0.7099). Big gains on DXT/raw/structured
+data (`dxt1_32k` 6,015 → 1,458 B, `raw16_32k` 21,145 → 435 B, `gen_raw_64k` 55,519 →
+8,233 B); text/mixed/random unchanged so far. A Python optimal parser prototype is ready
+for the C port; full benchmarks will follow in later releases.
 
 **Which platforms are supported?**
 Linux x86_64 is tested and built in CI. Source is portable FPC + C; Windows/macOS builds

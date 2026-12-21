@@ -20,13 +20,25 @@ tag.
 - Python special-model encoder prototype (`tools/ref/lolz_refenc_models.py`): detection
   types 1..7 and 12..15 (DXT1/3/5, raw 8/16/24/32, o1) with 109/109 refdec and 33/33
   original-oracle streams, matching or beating the original on synthetic raw/DXT data.
+- **C special-model/detection encoder** (`lolz_enc_models.{c,h}`, Wave 7): DXT1/3/5, raw
+  8/16/24/32 (`gm`), o1/pos-mod types with conservative per-chunk auto-selection and
+  snapshot/rollback. Full encode corpus: 8.51 MB → 1.58 MB (**ratio 0.1856**, from 0.2152);
+  quick with original oracle 20/20 (ratio 0.7099); `dxt1_32k` 6015 → 1458, `raw16_32k`
+  21145 → 435, `raw24_48k` 34733 → 844, `raw32_64k` 40316 → 643, `structured_64k` 3521 →
+  2393; text/mixed/random unchanged.
+- **Python optimal/lazy parser prototype** (`tools/ref/lolz_refenc_opt.py`, Wave 7): exact
+  pre-update price model, bounded-lookahead DP (`--tt/--oh/--os`), matchfinder options;
+  text64k 17,777 → 16,392 (-7.8 %), mixed64k 16,167 → 15,802, exe16k 1,391 → 1,357;
+  28/28 fixtures + 40/40 bench streams + 19/19 oracle exact.
+- **Encoder differential fuzz/robustness** (`tests/extra/encode_fuzz.py`, Wave 7): 167/167
+  cases, 24/24 original oracle, deterministic 167/167, no leaks/crashes/timeouts.
 - Encoder verification harness (`tests/encode/`), fuzz/robustness tools (`tests/extra/`),
   `docs/re/encoder-core.md`, `docs/re/refenc-notes.md`, `docs/re/refenc-models-notes.md`,
-  fixes to `refdec` (`-dt0` type 0x3e row) and DXT5 `dmY=4` cost in the C decoder,
-  `oracle.sh` absolute-path support.
-- In progress (Wave 7): C port of the special models + automatic detection, Python optimal
-  parser prototype, encoder differential fuzz/robustness; then `ldmf`, multistream/threads
-  and the legacy FreeArc/CLS compatibility layer.
+  `docs/re/refenc-parser-notes.md`, `docs/re/encode-fuzz-notes.md`, fixes to `refdec`
+  (`-dt0` type 0x3e row) and DXT5 `dmY=4` cost in the C decoder, `oracle.sh` absolute-path
+  support.
+- Next: C port of the optimal parser/prices; then `ldmf`, multistream/threads and the
+  legacy FreeArc/CLS compatibility layer.
 
 See [`NEWS`](https://github.com/YadeWira/loly/blob/main/NEWS) for release notes and
 [[Progress]] for the current state.

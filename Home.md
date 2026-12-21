@@ -23,13 +23,15 @@ models (DXT1/3/5, raw 8/16/24/32, o1/position contexts), and `ldmf`. See
 [[Progress]] for the breakdown and test counts, and [[Safety and robustness|Safety-and-robustness]]
 for the known non-reproduced original defects.
 
-Encoding status: `loly a` now compresses on `main` with a real C codec core (type-0 chunks,
-literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk):
-71/71 encoder corpus (ratio 0.2152), 20/20 quick cases decoded by the original oracle. The
-Python special-model prototype (`tools/ref/lolz_refenc_models.py`) adds DXT/raw/o1
-detection types with 109/109 refdec and 33/33 original-oracle streams. In progress: C port
-of the special models + automatic detection, optimal parser/prices, `ldmf` encoding and
-multithreading.
+Encoding status: `loly a` now compresses on `main` with a real C codec core: type-0 chunks,
+literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk,
+plus **special-model detection in C** (DXT1/3/5, raw 8/16/24/32, o1 position contexts with
+conservative per-chunk auto-selection). Results: 71/71 full encoder corpus (8.51 MB → 1.58
+MB, ratio **0.1856**) and 20/20 quick with the original oracle (ratio 0.7099). A Python
+optimal/lazy parser prototype with an exact price model (`tools/ref/lolz_refenc_opt.py`)
+won 7.8 % on text64k and is verified against both decoders; the encoder differential fuzz
+tool (`tests/extra/encode_fuzz.py`) passed 167/167 cases. In progress: C port of the
+optimal parser/prices; next: `ldmf` encoding, multithreading, legacy compatibility.
 
 ## Quick start
 

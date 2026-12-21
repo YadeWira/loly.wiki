@@ -47,9 +47,10 @@ Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-20).
 | C compressing encoder core: literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw fallback, multi-block/multi-chunk, `mtt0`/`mtt1` framing | **done** — 71/71 encode corpus (8.51 MB → 1.83 MB, ratio 0.2152), 20/20 quick with original oracle; 112/112 decoder fixtures, 133 CLI checks |
 | Presets `--level 1..5`, `--dict`, `--block-size`, `--parser-paths`, `--lmode` | done (applied to the LZ encoder) |
 | Python special-model encoder prototype (types 1..7, 12..15: DXT1/3/5, raw 8/16/24/32, o1) | **done** — 109/109 refdec, 33/33 original oracle; matches/beats original on synthetic raw/DXT |
-| C port of special models + automatic detection/classifier | in progress |
-| Optimal parser and price-based token selection | Python prototype in progress |
-| Encoder differential fuzz/robustness | in progress |
+| C port of special models + automatic detection/classifier | **done** — `lolz_enc_models.{c,h}`: DXT1/3/5, raw 8/16/24/32 (`gm`), o1/pos-mod types; conservative auto-selection; 71/71 full corpus ratio **0.1856** (from 0.2152), 20/20 quick with oracle (ratio 0.7099); 53/53 forced cases match the prototype; 148 fallback fuzz cases exact |
+| Optimal parser and price-based token selection | Python prototype **done** (`tools/ref/lolz_refenc_opt.py`): exact price model, greedy/lazy/optimal/auto parsers; 28/28 fixtures + 40/40 bench streams refdec, 19/19 oracle; text64k 17,777 → 16,392 (-7.8 %) |
+| Encoder differential fuzz/robustness | **done** — `tests/extra/encode_fuzz.py`: 167/167 cases pass, 24/24 original oracle, deterministic 167/167, 0 leaks/crashes |
+| C port of optimal parser/prices and levels tuning | pending (next) |
 | `ldmf` encoding | pending |
 | Multithreaded/multi-stream `mtt0` (`--threads`) | pending |
 | CLI legacy compatibility layer (FreeArc/CLS positional CLI) | pending |
