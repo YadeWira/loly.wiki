@@ -1,0 +1,58 @@
+# Progress
+
+Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-20).
+
+## Decoding — 100 %
+
+| area | progress | notes |
+|---|---:|---|
+| 9-byte settings header + `mtt0`/`mtt1` framing | 100 % | bitfields, record ordering, terminator |
+| Entropy layer (adaptive rANS) | 100 % | 14/15/16-bit binary models, 7/8/9/16/32-symbol threshold models, resets |
+| Core LZ grammar | 100 % | literals, 16 match classes, rep cache, `cm=0` and `cm=1` |
+| Detection and special models | 100 % | DXT1/DXT3/DXT5 colour/alpha, raw 8/16/24/32, o1/position contexts, width hint |
+| `ldmf` | 100 % | blob format, state machine, virtual memory/temp spill |
+| CLI decode/inspect | 100 % | `x`, `t`, `info`/`list`, `selftest` |
+| **Overall decoding** | **100 %** | every format feature emitted by v22c4b |
+
+### Evidence
+
+- **112/112** committed core fixtures byte-exact (or cleanly rejected where the fixture
+  expects failure) with `build/loly`.
+- **17/17** large fixtures (multi-block, `mtt1`, active `ldmf`, 6/16/21 MiB cases).
+- **100/100** random differential fuzz cases against the original decoder oracle.
+- **20/20** DXT feature probes (DXT1/3/5, `dmX`/`dmY` selectors), plus 88-probe feature campaign.
+- **2,589** malformed/mutation cases: 0 violations (no crash, hang, traceback, partial or
+  unbounded output).
+- ASan + UBSan + LeakSanitizer clean on all 112 core fixtures; ~5,500 randomized malformed
+  mutations clean.
+- The reference Python decoder (`tools/ref/lolz_refdec.py`) passed the same corpus first and
+  is kept as an executable specification.
+
+### Known limits (not reproduced bugs)
+
+- Streams produced with broken/legacy options `-lm1..4` and `-rt1` are rejected cleanly
+  instead of decoded: the original decoder crashes or hangs on them; the committed corpus
+  marks those fixtures `safe`.
+- `-dt0` streams (pseudo-type `0x3e`) **do decode byte-exact** here, although the original
+  decoder page-faults on them (the packer encodes them with the fixed `0x0f` context row).
+- Types 8 (BC5) and 32–36 / states 9–13 are never emitted by the v22c4b packer and have no
+  meaningful decoder handler in the original; loly treats them safely.
+
+## Encoding — in progress
+
+| area | status |
+|---|---|
+| Raw/store encoder (`loly a`, type `0x3F` raw-copy chunks) | done, oracle-compatible |
+| Python reference encoder: literals + greedy LZ, `cm=0`/`cm=1`, raw fallback | done, validated (28/28 refdec, 30/30 original decoder) |
+| C compressing encoder core (port of the reference encoder) | in progress |
+| Special models / detection encoding (DXT, raw, o1) | in progress (Python prototype) |
+| Optimal parser, presets/levels tuning | pending |
+| `ldmf` encoding | pending |
+| Multistream/multithread framing (`mtt0`/`mtt1`) | pending |
+| CLI legacy compatibility layer (FreeArc/CLS positional CLI) | pending |
+
+Encoder targets are format validity and compatibility first, then ratio/speed. Per the
+project policy, the encoder does **not** need to be byte-identical to the original packer,
+and improvements (better ratio, fixed bugs) are welcome.
+
+See [[Releases]] for what is published; `0.1.0` is the decoder milestone.

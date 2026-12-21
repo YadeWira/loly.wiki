@@ -1,0 +1,63 @@
+# FAQ
+
+**Is loly a clone of lolz?**
+No. It is an independent, MIT-licensed reconstruction of the **format** and CLI. The
+decoder reproduces every valid v22c4b stream byte-exact; the encoder only needs to produce
+valid streams that decoders (loly and original) accept, with good ratio/speed. Original
+defects are not reproduced; improvements are welcome.
+
+**Why FreePascal + C?**
+FreePascal is the safety layer (argument parsing, paths, bounds, atomic I/O, cleanup,
+messages); C holds the speed-critical codec hot paths behind a stable ABI (`src/c/loly_dec.h`).
+No external libraries.
+
+**Does loly need the original binaries to run?**
+No. The reference binaries are only an oracle during development/testing. They are not
+redistributed in the repository.
+
+**Which lolz versions are supported?**
+Only **v22c4b** (the last public build, 2018-12-30) for now. Original versions are
+mutually incompatible; older streams (`v21a7`, `v20d3`, etc.) are future work.
+
+**Can `loly` read an older `.arc`/repack made with another lolz version?**
+Not yet; streams from other lolz versions are cleanly rejected rather than decoded with
+wrong output.
+
+**Is the compression lossless?**
+Yes. Decoding reconstructs the exact bytes; encoder round-trips are verified before
+publication (unless `--no-verify`).
+
+**Is a `.lolz` file an archive?**
+No: a lolz stream carries only compressed bytes. There are no file names, permissions,
+CRC or other metadata. FreeArc/installers store those in their own container (`header = 0`
+for the external compressor).
+
+**Does loly fix the crashes/bugs of the original decoder?**
+Yes. Malformed input yields a clean error (exit 1), never a crash, hang, partial output or
+unbounded allocation. `-dt0` type `0x3e` streams, which crash the original decoder, decode
+byte-exact in loly. Streams from broken legacy options `-lm1..4`/`-rt1` are rejected cleanly.
+
+**Does loly check integrity?**
+It validates framing, lengths, bounds and structure, but the format has no checksum, so a
+damaged stream can decode to wrong bytes undetected. `loly t` verifies safe decoding only.
+
+**What about `loly a` (compression)?**
+v0.1.0 is decoder-only. On `main`, `loly a` writes valid raw-copy (store) streams and a
+compressed encoder is in active development; see [[Progress]].
+
+**What is the compression ratio?**
+The Python reference encoder already approaches the original on text/executables with a
+greedy LZ parser; raw image/DXT data still needs special-model encoders. The C encoder is
+being ported and tuned; benchmarks will follow in later releases.
+
+**Which platforms are supported?**
+Linux x86_64 is tested and built in CI. Source is portable FPC + C; Windows/macOS builds
+and release archives are planned.
+
+**How do I report a bug or contribute?**
+Open an issue on GitHub with a minimal reproducer (input/stream, command, version). For
+crashes, include the message and exit code; never attach personal or copyrighted data.
+
+**License?**
+MIT, see [`LICENSE`](https://github.com/YadeWira/loly/blob/main/LICENSE). The original
+lolz binaries are the property of their author and are not included.
