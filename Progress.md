@@ -1,6 +1,6 @@
 # Progress
 
-Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-20).
+Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-21, release 0.2.0).
 
 ## Decoding — 100 %
 
@@ -38,13 +38,13 @@ Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-20).
 - Types 8 (BC5) and 32–36 / states 9–13 are never emitted by the v22c4b packer and have no
   meaningful decoder handler in the original; loly treats them safely.
 
-## Encoding — in progress
+## Encoding — 100 % (0.2.0)
 
 | area | status |
 |---|---|
 | Raw/store encoder (`loly a`, type `0x3F` raw-copy chunks) | done, oracle-compatible |
 | Python reference encoder: literals + greedy LZ, `cm=0`/`cm=1`, raw fallback | done, validated (28/28 refdec, 30/30 original decoder) |
-| C compressing encoder core: literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw fallback, multi-block/multi-chunk, `mtt0`/`mtt1` framing | **done** — 71/71 encode corpus (8.51 MB → 1.83 MB, ratio 0.2152), 20/20 quick with original oracle; 112/112 decoder fixtures, 133 CLI checks |
+| C compressing encoder core: literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw fallback, multi-block/multi-chunk, `mtt0`/`mtt1` framing | **done** — 71/71 encode corpus (8.51 MB → 1.83 MB, ratio 0.2152), 20/20 quick with original oracle; 112/112 decoder fixtures, 137 CLI checks |
 | Presets `--level 1..5`, `--dict`, `--block-size`, `--parser-paths`, `--lmode` | done (applied to the LZ encoder) |
 | Python special-model encoder prototype (types 1..7, 12..15: DXT1/3/5, raw 8/16/24/32, o1) | **done** — 109/109 refdec, 33/33 original oracle; matches/beats original on synthetic raw/DXT |
 | C port of special models + automatic detection/classifier | **done** — `lolz_enc_models.{c,h}`: DXT1/3/5, raw 8/16/24/32 (`gm`), o1/pos-mod types; conservative auto-selection; 71/71 full corpus ratio **0.1856** (from 0.2152), 20/20 quick with oracle (ratio 0.7099); 53/53 forced cases match the prototype; 148 fallback fuzz cases exact |
@@ -54,11 +54,13 @@ Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-20).
 | Benchmarks vs original | **done** — `tools/bench/compare_lolz.py` + `docs/BENCHMARKS.md`: 35 cases × 4 loly variants, 30 oracle packs; L1/L3/L5 25.62/24.69/24.14 %, detection off +2.98 % bytes; original decoder accepted 28/28 checked loly streams ([details](https://github.com/YadeWira/loly/blob/main/docs/BENCHMARKS.md)) |
 | Legacy compatibility layer | **native FPC done** — `src/fpc/loly_compat.pas` + `loly compat pack/unpack` + argv0 aliases (`lolz_x64.exe`, `cls-lolz_x64.exe/x86.exe`, `loly-compat`), original option/config mapping, `CLS.ini`/`arc.ini`, atomic overwrite rules; `tests/cli/compat_smoke.sh` 277/277, native `--print-json` identical to Python prototype on 47 cases; Python prototype + CLS protocol mock kept as reference (109/109, 51 checks). Windows CLS transfer worker/DLL pending |
 | Multithreaded/multi-stream `mtt0` (`--threads`) and true `mtt1` | **done** — C `--threads=N` (0 auto; effective cap 16): `mtt0` splits into per-thread streams (own models/ring/ldmf blob/H, round-major records; auto resolves `min(CPUs,16,len/2MiB)`), `mtt1` parallel independent blocks in a worker pool (inline `[V][H][L][data]`), deterministic for fixed options, progress/cancel shared; ASan/UBSan/TSan clean. 71/71 full 0.1855, quick oracle 20/20 0.7090; `--threads 4` quick 0.7183 (model-reset tradeoff), 71/71 0.1957; mtt0/mtt1 mt=4 oracle exact |
-| Release 0.2.0 (Wave 11 audit) | metadata/version bumped to 0.2.0, NEWS/README/docs refreshed, stale stub claims fixed, compat wrappers committed, `--threads=0`=auto, audit report `docs/re/final-audit-0.2.0.md` (all suites pass); benchmarks refreshed (`docs/BENCHMARKS.md`); **binaries** (Wave 12): x64 Linux/Windows + x86 decoder Linux/Windows in progress |
-| Remaining after 0.2.0 | Windows CLS transfer worker/DLL; optional encoder tuning (detector segmentation, special-model DP prices, ldmf copy/run selection, class 0/11, model pins). Older lolz versions are out of scope (v22c4b only) |
+| Release 0.2.0 (Wave 11 audit) | metadata/version bumped to 0.2.0, NEWS/README/docs refreshed, stale stub claims fixed, compat wrappers committed, `--threads=0`=auto, audit report `docs/re/final-audit-0.2.0.md` (all suites pass); benchmarks refreshed (`docs/BENCHMARKS.md`) |
+| Cross-platform binaries / release (Wave 12) | **done** — Linux x86_64 full (`loly`), Windows x64 full (`loly.exe`), Linux/Windows x64 decoder-only, Linux/Windows x86 decoder-only (capabilities 5, clean `a`/`bench`/`compat pack` refusal); Windows x64 verified under Wine 10 (112/112 fixtures, encoder matrix 22/22), Windows x86/x64 decoder-only 112/112 each under Wine; `tools/release/make_release.sh` stages six binaries + Linux tar.gz + Windows zip + `SHA256SUMS`; release published as v0.2.0; `docs/PLATFORMS.md` |
+| Output extension policy | **done** — default `.lly`; `.loly` accepted alias; `.lolz` streams still accepted; extension does not control format detection; original-decoder acceptance of loly output is best-effort (raw v22c4b checked), original input support is permanent (Wira, 2026-12-21) |
+| Remaining after 0.2.0 | Windows CLS transfer worker/DLL; optional encoder tuning (detector segmentation, special-model DP prices, ldmf copy/run selection, class 0/11, model pins), decoder tuning, split/container features. Older lolz versions are out of scope (v22c4b only) |
 
 Encoder targets are format validity and compatibility first, then ratio/speed. Per the
 project policy, the encoder does **not** need to be byte-identical to the original packer,
 and improvements (better ratio, fixed bugs) are welcome.
 
-See [[Releases]] for what is published; `0.1.0` is the decoder milestone.
+See [[Releases]] for what is published: `0.1.0` is the decoder milestone; `0.2.0` adds the encoder, legacy compat layer and cross-platform binaries.

@@ -5,9 +5,10 @@ tag.
 
 | version | date | highlights |
 |---|---|---|
+| [v0.2.0](https://github.com/YadeWira/loly/releases/tag/v0.2.0) | 2026-12-21 | **Encoder + cross-platform binaries.** C encoder (`loly a`, levels 1..5, optimal parser, DXT/raw/o1 detection models, ldmf, `--threads` multithreading), native legacy compat layer (`loly compat`, aliases, `CLS.ini`/`arc.ini`), safe modern CLI (`--stats`/`--json`, atomic writes), output default **`.lly`** (`.loly` alias; `.lolz` still accepted). Six prebuilt binaries: Linux/Windows x86_64 full (encode+decode), Linux/Windows x86 and x86_64 decoder-only; archives + `SHA256SUMS`. Verified: 112/112 core + 17/17 large fixtures, decoder fuzz/mutations, 20/20 quick encoder oracle (ratio 0.7090), 71/71 full encoder (ratio 0.1855), 277/277 compat, 245/245 benchmark streams exact / 49/49 original-decoder acceptance. |
 | [v0.1.0](https://github.com/YadeWira/loly/releases/tag/v0.1.0) | 2026-12-20 | **Decoder milestone.** Complete lolz v22c4b decoder in FPC+C behind `loly_encode`-ready ABI: `loly x`/`t`/`info`/`list`; format header/framing, adaptive rANS, LZ core, DXT/raw/o1 special models, ldmf; safe CLI with atomic writes, `--max-output`, JSON/stats; CI green; 112/112 core + 17/17 large fixtures, 100/100 differential fuzz, ASan/UBSan clean. Compression not implemented in this release. |
 
-## Unreleased on `main` (after v0.1.0)
+## 0.2.0 development history (published as v0.2.0)
 
 - Raw/store encoder (`loly a`): valid oracle-compatible streams using type `0x3F` raw-copy
   chunks + rANS chunk-header encoder; 20/20 encoder harness quick cases pass.
@@ -73,9 +74,14 @@ tag.
   (all suites pass; metadata/hygiene blockers fixed: version 0.2.0, NEWS, wrapper
   unignore); refreshed 35-case benchmarks (`docs/BENCHMARKS.md`, 245/245 loly streams
   exact, 49/49 original-decoder acceptance); `--threads=0` accepted as auto.
-- **Next (0.2.0 release)**: cross-platform binaries following lolz philosophy —
-  x64 full binary for Linux/Windows and x86 decoder-only binaries for Linux/Windows
-  (Wave 12: Windows x64 port + i386 toolchain), then tag/release with `SHA256SUMS`.
+- **Cross-platform binaries and release 0.2.0** (Wave 12): Windows x64 native port
+  (portable FPC OS layer, C thread/mutex/clock abstraction, Win64 build target), local
+  i386 toolchain + `tools/toolchain/setup_i386.sh`, x86/x64 decoder-only builds
+  (`LOLY_DECODER_ONLY`, capabilities 5, clean refusal of encoder commands), Wine 10
+  verification (112/112 full Win64; 112/112 each decoder-only x86/x64), release staging
+  script (`tools/release/make_release.sh`), six binaries + Linux/Windows archives +
+  `SHA256SUMS`, default output extension `.lly` (`.loly` alias; `.lolz` streams still
+  accepted), CI updated with compat/decoder-only checks.
 - After 0.2.0: Windows CLS transfer worker/DLL and minor tuning gaps (older lolz versions
   are out of scope; only v22c4b is targeted).
 

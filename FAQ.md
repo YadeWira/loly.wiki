@@ -28,10 +28,21 @@ output (only v22c4b is targeted).
 Yes. Decoding reconstructs the exact bytes; encoder round-trips are verified before
 publication (unless `--no-verify`).
 
-**Is a `.lolz` file an archive?**
-No: a lolz stream carries only compressed bytes. There are no file names, permissions,
-CRC or other metadata. FreeArc/installers store those in their own container (`header = 0`
-for the external compressor).
+**Is a `.lolz`/`.lly` file an archive?**
+No: a lolz v22c4b stream carries only compressed bytes. There are no file names,
+permissions, CRC or other metadata. FreeArc/installers store those in their own container
+(`header = 0` for the external compressor). `.lly` (loly default) and `.loly` (alias) are
+naming for the same raw stream format; original `.lolz` files remain supported.
+
+**What extension does loly use? Can it read files with other extensions?**
+`loly a` writes **`.lly`** by default (`.loly` is accepted as an alias/input suffix;
+original `.lolz` streams are always accepted). The extension does **not** control format
+detection: `x`, `t`, `info` and `list` parse any file containing a valid v22c4b stream,
+even with no extension or an arbitrary one. The suffix is used only for the default output
+name on `x` (`.lly`/`.loly`/`.lolz` stripped; other suffixes get `.out`); pass `-o NAME` to
+choose the exact output. loly output stays valid v22c4b and is checked against the original
+decoder on a best-effort basis (not promised forever), while reading original `.lolz`
+streams is permanent.
 
 **Does loly fix the crashes/bugs of the original decoder?**
 Yes. Malformed input yields a clean error (exit 1), never a crash, hang, partial output or
@@ -43,13 +54,14 @@ It validates framing, lengths, bounds and structure, but the format has no check
 damaged stream can decode to wrong bytes undetected. `loly t` verifies safe decoding only.
 
 **What about `loly a` (compression)?**
-v0.1.0 is decoder-only. On `main`, `loly a` compresses with a real C codec core: literals +
-LZ (greedy/lazy/optimal DP with exact price model, `--level` presets), `cm=0`/`cm=1`, raw
-fallback, multi-block and `mtt0`/`mtt1` framing, C special-model/detection encoding
-(DXT1/3/5, raw 8/16/24/32, o1 contexts), C ldmf encoder (`--ldmf=on|off`, long-distance
-spans) and real multithreading (`--threads=N`, mtt0 per-thread streams / mtt1 parallel
-blocks). Native legacy compatibility (`loly compat`, argv0 aliases) is implemented; Windows
-CLS transfer worker/DLL and small tuning gaps remain. See [[Progress]].
+Implemented and released in **v0.2.0** (`v0.1.0` was decoder-only): `loly a` compresses
+with a real C codec core: literals + LZ (greedy/lazy/optimal DP with exact price model,
+`--level` presets), `cm=0`/`cm=1`, raw fallback, multi-block and `mtt0`/`mtt1` framing, C
+special-model/detection encoding (DXT1/3/5, raw 8/16/24/32, o1 contexts), C ldmf encoder
+(`--ldmf=on|off`, long-distance spans) and real multithreading (`--threads=N`, mtt0
+per-thread streams / mtt1 parallel blocks). Native legacy compatibility (`loly compat`,
+argv0 aliases) is implemented for Linux and Windows builds; Windows CLS transfer
+worker/DLL and small tuning gaps remain. See [[Progress]].
 
 **What is the compression ratio?**
 Current C encoder: 8.51 MB corpus → 1.58 MB (**ratio 0.1855**; 0.1854 with ldmf off; 20/20
@@ -61,8 +73,12 @@ in `mtt0` the quick ratio is 0.7183 (per-stream model resets buy speed). Full 35
 benchmark tables are in [[Benchmarks]] / `docs/BENCHMARKS.md`.
 
 **Which platforms are supported?**
-Linux x86_64 is tested and built in CI. Source is portable FPC + C; Windows/macOS builds
-and release archives are planned.
+v0.2.0 ships six prebuilt binaries built from the same FPC+C sources: Linux x86_64 and
+Windows x86_64 (encode + decode), plus Linux and Windows x86/x86_64 decoder-only. Linux
+is built and tested in CI; Windows x64 and decoder-only binaries are verified under Wine
+10 (no physical Windows VM run in this pass). Release archives and `SHA256SUMS` are on
+the v0.2.0 GitHub release. Details: `docs/PLATFORMS.md` (macOS and Windows CLS worker/DLL
+remain future work).
 
 **How do I report a bug or contribute?**
 Open an issue on GitHub with a minimal reproducer (input/stream, command, version). For

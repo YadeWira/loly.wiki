@@ -4,9 +4,12 @@
 the closed-source universal compressor by ProFrager (Krinkels.org, 2016–2018; last public
 build 2018-12-30). The project appears abandoned by its creator (not confirmed) and only
 Windows binaries remain;
-loly keeps lolz streams readable (and aims to make them writable) on current systems with an
-independent implementation in **FreePascal + C** (FreePascal for the safety-critical layer,
-C for codec hot paths). No external libraries.
+loly keeps lolz streams readable **and writable** on current systems with an independent
+implementation in **FreePascal + C** (FreePascal for the safety-critical layer, C for codec
+hot paths). No external libraries. Version **0.2.0** (decoder + encoder milestone with
+prebuilt Linux/Windows binaries) is released; loly writes new compressed files with the
+default **`.lly`** extension (`.loly` alias), while original **`.lolz`** streams remain
+accepted.
 
 The reference binaries are **not** redistributed. They are used only as an oracle during
 reverse engineering and verification.
@@ -17,7 +20,7 @@ reverse engineering and verification.
 |---|---:|
 | **Decoding** (lolz v22c4b streams) | **100 %** |
 | Encoding (lolz v22c4b core) | **100 %** (0.2.0) |
-| Release binaries (x64 Linux/Windows; x86 decoder) | in progress |
+| Release binaries (Linux/Windows x64 full; x86+x64 decoder-only) | **100 %** (0.2.0) |
 
 Decoding is complete and verified byte-exact against the original decoder: settings header,
 `mtt0`/`mtt1` framing, adaptive rANS, LZ token grammar (`cm=0`/`cm=1`), detection/special
@@ -38,16 +41,29 @@ off) and 20/20 quick with the original oracle (ratio 0.7090; `--threads 4` quick
 oracle (L1 detect-off 1.054.104 B, 423 B below oracle). The **native FPC legacy
 compatibility layer** (`loly compat pack/unpack`, argv0 aliases, `CLS.ini`/`arc.ini`,
 `docs/compat.md`) passes 277/277 smoke checks; Python prototype + CLS protocol mock remain
-as reference (109/109, 51 checks). Remaining: Windows CLS transfer worker/DLL, minor
-encoder tuning gaps, final benchmarks and encoder release.
+as reference (109/109, 51 checks). Release 0.2.0 ships six binaries built from the same
+sources: Linux/Windows x86_64 full (encode + decode) and Linux/Windows x86/x86_64
+decoder-only, plus archives, docs and `SHA256SUMS`. Remaining after 0.2.0: Windows CLS
+transfer worker/DLL and optional encoder/decoder tuning (seen in [[Roadmap]]).
+
+Output extension policy: `loly a` defaults to **`.lly`**; `.loly` is accepted as an alias
+and original **`.lolz`** streams remain accepted for `x`/`t`/`info`/`list`. Format
+detection does not depend on the extension (any valid v22c4b stream is parsed); only the
+default output name uses the suffix. loly output stays a valid v22c4b stream checked
+against the original decoder on a best-effort basis (not promised forever); reading
+original `.lolz` streams is permanent.
 
 ```sh
 make                          # build/loly (FreePascal + C, no external libraries)
-./build/loly x file.lolz      # decompress
-./build/loly t file.lolz      # test/verify without writing
+make windows-x64              # Windows x64 full build -> build/windows-x64/loly.exe
+make linux-x86 windows-x86 linux-x64-decoder windows-x64-decoder  # decoder-only
+./build/loly a file           # compress -> file.lly
+./build/loly x file.lly       # decompress; also strips .loly/.lolz
+./build/loly t file.lolz      # test/verify an original stream without writing
 ./build/loly info file.lolz   # inspect the 9-byte header and stream info
 make check                    # CLI smoke tests
 tests/run_diff.sh -- tests/decoders/loly.sh   # differential fixtures
+tools/release/make_release.sh                 # build/stage release artifacts in dist/
 ```
 
 ## Pages

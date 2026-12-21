@@ -10,26 +10,41 @@ The full specification is [`docs/CLI.md`](https://github.com/YadeWira/loly/blob/
 
 | command | what it does | status |
 |---|---|---|
-| `loly a FILE...` | compress `FILE` → `FILE.lolz` | works on `main`: literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5, multithreading/multi-stream (`--threads`) |
+| `loly a FILE...` | compress `FILE` → `FILE.lly` | works (0.2.0): literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5, multithreading/multi-stream (`--threads`) |
 | `loly compat ...` | legacy CLI (`pack`/`unpack`) and argv0 aliases `lolz_x64.exe` / `cls-lolz_x64.exe` | native FPC layer, `CLS.ini`/`arc.ini` mapping; Windows CLS transfer mode pending |
-| `loly x FILE...` | decompress `FILE.lolz` → `FILE` (or `FILE.out`) | works (decoder 100 %) |
+| `loly x FILE...` | decompress `FILE.lly` / `.loly` / `.lolz` → `FILE` (else `FILE.out`) | works (decoder 100 %) |
 | `loly t FILE...` | decode and verify without writing | works |
 | `loly info FILE...` | human-readable stream header/parameters | works |
 | `loly list FILE...` | one-line summary per file | works |
-| `loly bench [options] FILE...` | time encode + decode runs | works where codec supports it |
+| `loly bench [options] FILE...` | time encode + decode runs | works in full builds; refused cleanly in decoder-only builds |
 | `loly selftest` | checks of the FPC safety layer and linked codec | works |
 | `loly --version`, `-V` | version, codec core, build | works |
 | `loly --help`, `-h` | help text | works |
 
-`0.1.0` (the released decoder milestone) implements `x`, `t`, `info`, `list`, `selftest`;
-`a` and `bench` report that the encoder is not implemented in that release.
+`0.2.0` (released) implements the encoder as well as `x`, `t`, `info`, `list`, `selftest`,
+`bench` and the native legacy compatibility layer. Decoder-only binaries
+(`*-decoder`) still provide `x`/`t`/`info`/`list`/`selftest`/`compat unpack`, and refuse
+`a`, `bench` and `compat pack` with exit 1. `0.1.0` was the decoder-only milestone.
+
+## Names and formats
+
+- `loly a` defaults to **`.lly`**: `data.bin` → `data.bin.lly` (in the input directory
+  unless `-o`/`--output-dir` changes it). The output is a raw v22c4b stream.
+- `loly x` strips a case-insensitive **`.lly`**, **`.loly`** or **`.lolz`** suffix;
+  any other suffix gets `.out` appended (`thing.bin` → `thing.bin.out`).
+- **Extension does not control format detection**: `x`, `t`, `info` and `list` parse the
+  stream bytes regardless of the filename. A valid stream named `mystery` decodes fine
+  (to `mystery.out` by default; use `-o NAME` for the exact output name).
+- `.lolz` remains accepted forever for original lolz streams; `.loly` is a loly alias.
+  loly output stays valid v22c4b and original-decoder acceptance is checked best-effort,
+  but it is not promised forever (Wira, 2026-12-21).
 
 ## Common switches
 
 - `-o PATH`, `--output=PATH` — output path (one input) or directory.
 - `--output-dir=DIR` — output directory.
 - `-f`, `--force` — replace an existing output (otherwise refused).
-- `-th N`, `--threads=N` — worker threads (1..256; default auto).
+- `-th N`, `--threads=N` — worker threads (0 auto or 1..256; default auto).
 - `--max-output=SIZE` — cap decoded output (`x`, `t`; default 256M; `0` = no limit).
 - `--no-verify`, `--no-sync`, `--clean-temps`, `-n/--dry-run`, `-q/--quiet`,
   `--stats`, `--json`, `--`.
@@ -64,14 +79,17 @@ Errors go to stderr as `ERROR: FILE: message`; a run ends with
 ## Examples
 
 ```sh
-./build/loly x archive.lolz
-./build/loly x -o out.bin archive.lolz
+./build/loly a data.bin                       # data.bin -> data.bin.lly
+./build/loly x data.bin.lly                   # data.bin.lly -> data.bin
+./build/loly x -o out.bin archive.lolz        # original stream -> exact output name
 ./build/loly t --max-output=1G archive.lolz
 ./build/loly info archive.lolz
-./build/loly a -q -f -o archive.lolz data.bin
-./build/loly x --json archive.lolz
+./build/loly a -q -f -o archive.lly data.bin
+./build/loly x --json archive.lly
+./build/loly compat pack -mt1 -d16m in.bin out.lolz   # legacy grammar
 ```
 
 The original positional CLI (`lolz_x64.exe [options] in out`, `cls-lolz_*.exe in out`,
-`CLS.ini`/`arc.ini`) is intentionally not reproduced by the modern CLI; a separate legacy
-compatibility layer for FreeArc/unarc/Inno Setup is planned.
+`CLS.ini`/`arc.ini`) is not reproduced by the modern CLI; it is provided by the separate
+native legacy compatibility layer (`loly compat ...` or argv0 aliases), see
+[[Compatibility]].

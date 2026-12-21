@@ -13,8 +13,9 @@ python3 -I tools/bench/compare_lolz.py --corpus fixtures --levels 1,3,5 --oracle
 
 ## Current results (refreshed 2026-12-21, Wave 11)
 
-Snapshot: `build/loly` at commit `d3d19d8` (codec identical to 0.2.0; only version strings
-bumped), sha256 `97cea8f5…`. Host: Xeon E5-2697A v4, 64 logical CPUs, 157 GiB RAM, Linux
+Snapshot: `build/loly` during Wave 11 at commit `d3d19d8`; the codec core is identical to
+the v0.2.0 release (after that only version strings, output `.lly` naming and help text
+changed). Host: Xeon E5-2697A v4, 64 logical CPUs, 157 GiB RAM, Linux
 6.12; load ~16–18; Wine 10.0. Corpus: 35 cases (28 committed fixture inputs + 7 generated
 1–4 MiB), 14,315,909 B. All 245 loly encodes/decodes were byte-exact; 32/32 original
 streams decoded by both; **49/49 original-decoder acceptance checks** passed (7 cases × 7
@@ -60,5 +61,5 @@ L3 wins/ties/loses 7/1/5 per case (ldmf-off 8/0/5). Biggest wins: `structured_64
 
 - Small synthetic corpus and shared-host load; Wine startup dominates oracle decode
   timings; timing runs use `--no-verify --no-sync`; decode is single-threaded.
-- Re-measure with the final platform binaries at release; see `docs/BENCHMARKS.md` for
-  the full per-file table and reproduction commands.
+- The v0.2.0 Linux/Windows builds use the same codec; only paths/help/naming differ. See
+  `docs/BENCHMARKS.md` for the full per-file table and reproduction commands.
