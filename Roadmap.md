@@ -15,11 +15,16 @@ Only lolz **v22c4b** is in scope.
 ## After 0.2.0
 
 - **CLI / container**:
+  - **folder/directory support (requested by Wira, 2026-12-21)**: compress a directory
+    tree and extract/verify/list it recreating paths and file names; safe path rules
+    (no absolute/`..`/symlink escapes), empty directories, filters, overwrite/merge
+    rules, Windows case collisions, per-entry progress; single-file raw streams unchanged;
   - split volumes (`name.lly.001`, `.002`, …): CLI transport layer, concatenated parts
     remain a valid v22c4b stream;
   - multi-file container (separate format with distinct magic/signature — extension to be
     decided; `.lly`/`.loly`/`.lolz` stay reserved for raw streams — manifest/hashes/safe
-    extraction; per-entry streams first, optional solid mode later);
+    extraction; per-entry streams first, optional solid mode later); basis for folder
+    support;
   - stdin/stdout streaming and a documented public library/API.
 - **Encoder tuning**: class 0 (rep len-1) and class 11 (rolz), extra literal models,
   model-context knobs (`-bc/-bm/-bl*`), special-model DP prices, finer detector
