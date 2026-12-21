@@ -59,8 +59,18 @@ tag.
 - **Legacy compatibility prototype** (`tools/compat/`, `docs/compat.md`, Wave 9): legacy
   CLI option mapping, `CLS.ini`/`arc.ini`, wrappers, CLS v0.10 protocol mock; 109/109
   checks.
-- Next: true multithreading (`--threads`/`mtt0 mt>1`, multi-stream `mtt1`), production
-  integration of legacy compat (FPC native/Windows CLS), final polish and encoder release.
+- **Native FPC legacy compatibility layer** (Wave 10): `src/fpc/loly_compat.pas`,
+  `loly compat pack/unpack`, argv0 aliases, direct C ABI calls, `CLS.ini` discovery and
+  overrides, atomic overwrite rules; `tests/cli/compat_smoke.sh` 277/277 checks; native
+  output matches Python prototype on 47 cases; CLS transfer invocation detected/rejected
+  cleanly on Linux pending a Windows worker/DLL.
+- **True multithreading / multi-stream framing** (Wave 10): `--threads=N` (`mtt0`
+  per-thread streams with independent model/ring/ldmf/H state and round-major records;
+  `mtt1` parallel independent blocks; auto = min(CPUs,16,len/2MiB); deterministic;
+  progress/cancel; ASan/UBSan/TSan clean). Quick oracle 20/20 ratio 0.7090, full 71/71
+  0.1855; `--threads 4` quick 0.7183 (mtt0 model-reset tradeoff), full 0.1957.
+- Next: Windows CLS worker/DLL, remaining tuning gaps, final benchmarks/audit and the
+  encoder release (0.2.0).
 
 See [`NEWS`](https://github.com/YadeWira/loly/blob/main/NEWS) for release notes and
 [[Progress]] for the current state.

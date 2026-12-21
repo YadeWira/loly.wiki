@@ -59,6 +59,10 @@ Per-case L3/L5 is smaller/equal/larger 7/1/5. Biggest wins: `fix_structured_64k`
 
 ### Caveats
 
+- The benchmark snapshot predates Wave 10 multithreading; current `main` adds
+  `--threads=N` (mtt0 per-thread streams, mtt1 parallel blocks). Quick `--threads 4`:
+  ratio 0.7183 (mtt0 model-reset tradeoff); full `--threads 4`: 0.1957. Re-measure at the
+  encoder release.
 - Small/synthetic corpus and shared-host load; Wine startup dominates oracle timings;
   timing runs use `--no-verify --no-sync`.
 - `ldmf` is on in presets 3–5 in the benchmark snapshot; blob overhead on tiny inputs can

@@ -45,16 +45,18 @@ damaged stream can decode to wrong bytes undetected. `loly t` verifies safe deco
 v0.1.0 is decoder-only. On `main`, `loly a` compresses with a real C codec core: literals +
 LZ (greedy/lazy/optimal DP with exact price model, `--level` presets), `cm=0`/`cm=1`, raw
 fallback, multi-block and `mtt0`/`mtt1` framing, C special-model/detection encoding
-(DXT1/3/5, raw 8/16/24/32, o1 contexts), and a C ldmf encoder (`--ldmf=on|off`, long
-distance spans). True multithreading and production legacy CLI compatibility are in
-progress; see [[Progress]].
+(DXT1/3/5, raw 8/16/24/32, o1 contexts), C ldmf encoder (`--ldmf=on|off`, long-distance
+spans) and real multithreading (`--threads=N`, mtt0 per-thread streams / mtt1 parallel
+blocks). Native legacy compatibility (`loly compat`, argv0 aliases) is implemented; Windows
+CLS transfer worker/DLL and small tuning gaps remain. See [[Progress]].
 
 **What is the compression ratio?**
 Current C encoder: 8.51 MB corpus → 1.58 MB (**ratio 0.1855**; 0.1854 with ldmf off; 20/20
 quick cases with the original oracle, ratio 0.7090). Big gains on DXT/raw/structured data
 (`dxt1_32k` 6,015 → 1,458 B, `raw16_32k` 21,145 → 435 B, `gen_raw_64k` 55,519 → 8,233 B);
 text/exe improved with the C optimal parser (text64k 17,777 → 16,550 B); 21 MiB repeat
-1,063,884 B at L3 vs 1,054,527 B original (L1 detect-off 1,054,104 B). Full 35-case
+1,063,884 B at L3 vs 1,054,527 B original (L1 detect-off 1,054,104 B). With `--threads 4`
+in `mtt0` the quick ratio is 0.7183 (per-stream model resets buy speed). Full 35-case
 benchmark tables are in [[Benchmarks]] / `docs/BENCHMARKS.md`.
 
 **Which platforms are supported?**

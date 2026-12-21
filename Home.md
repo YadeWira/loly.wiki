@@ -27,17 +27,17 @@ Encoding status: `loly a` now compresses on `main` with a real C codec core: typ
 literals + LZ (greedy/lazy/optimal DP with exact price model, `auto` selection, presets
 `--level 1..5`), `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk,
 **special-model detection in C** (DXT1/3/5, raw 8/16/24/32, o1 contexts, conservative
-auto-selection) and a **C ldmf encoder** (byte-identical no-match blobs, active
-long-distance spans, `--ldmf=on/off/min-len/memory/parser`; `mtt1` forces it off). Results:
-71/71 encoder corpus (8.51 MB → 1.58 MB, ratio **0.1855** with ldmf on; 0.1854 off) and
-20/20 quick with the original oracle (ratio 0.7090); 35-case **benchmarks** (`docs/BENCHMARKS.md`):
-L1/L3/L5 aggregate ratios 25.62/24.69/24.14 %, loly streams accepted by the original
-decoder, big wins on raw/DXT/structured data; 21 MiB repeat 1.064 MB at L3 vs 1.054 MB
-oracle, 1.054.104 B at L1 detect-off (423 B below oracle). A **legacy compatibility
-prototype** (`tools/compat/`, `docs/compat.md`) maps original CLI/`CLS.ini`/`arc.ini` and
-mocks the CLS protocol (109/109 checks). Remaining: true multithreading/`mt>1`/multi-stream
-`mtt1`, production integration of the compat layer (native FPC/Windows CLS), then polish
-and release.
+auto-selection), a **C ldmf encoder** (byte-identical no-match blobs, active long-distance
+spans; `mtt1` forces it off) and **true multithreading** (`--threads=N`: `mtt0` per-thread
+streams with round-major records, `mtt1` parallel independent blocks, deterministic).
+Results: 71/71 encoder corpus (8.51 MB → 1.58 MB, ratio **0.1855** with ldmf on; 0.1854
+off) and 20/20 quick with the original oracle (ratio 0.7090; `--threads 4` quick 0.7183);
+35-case **benchmarks** (`docs/BENCHMARKS.md`); 21 MiB repeat 1.064 MB at L3 vs 1.054 MB
+oracle (L1 detect-off 1.054.104 B, 423 B below oracle). The **native FPC legacy
+compatibility layer** (`loly compat pack/unpack`, argv0 aliases, `CLS.ini`/`arc.ini`,
+`docs/compat.md`) passes 277/277 smoke checks; Python prototype + CLS protocol mock remain
+as reference (109/109, 51 checks). Remaining: Windows CLS transfer worker/DLL, minor
+encoder tuning gaps, final benchmarks and encoder release.
 
 ```sh
 make                          # build/loly (FreePascal + C, no external libraries)

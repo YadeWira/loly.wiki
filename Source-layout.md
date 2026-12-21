@@ -2,7 +2,7 @@
 
 | path | contents |
 |---|---|
-| `src/fpc/` | FreePascal CLI and safety layer: `loly.lpr`, `loly_cli.pas`, `loly_commands.pas`, `loly_sys.pas`, `loly_util.pas`, `loly_capi.pas`, `loly_defs.pas` |
+| `src/fpc/` | FreePascal CLI and safety layer: `loly.lpr`, `loly_cli.pas`, `loly_commands.pas`, `loly_compat.pas` (legacy CLI/CLS.ini/arc.ini + argv0 aliases), `loly_sys.pas`, `loly_util.pas`, `loly_capi.pas`, `loly_defs.pas` |
 | `src/c/loly_dec.h` | stable C ABI between FPC and the codec (`loly_decode`, `loly_inspect`, `loly_encode`, capabilities) |
 | `src/c/loly_dec.c` | decoder ABI entry points and orchestration (`src/c/lolz_*` modules below) |
 | `src/c/loly_enc.c` | encoder ABI entry points and orchestration |

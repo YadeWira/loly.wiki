@@ -11,26 +11,36 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
 - Other lolz versions are **not** supported (the format changed between versions); their
   streams are rejected cleanly.
 
-## Legacy CLI prototype
+## Legacy compatibility (native FPC)
 
-`tools/compat/` (Wave 9, prototype; see [`docs/compat.md`](https://github.com/YadeWira/loly/blob/main/docs/compat.md)):
+The legacy layer is built into the FPC binary (`src/fpc/loly_compat.pas`) and dispatches
+before the modern parser; `docs/compat.md` has the full requirement matrix and mapping
+tables.
 
-- `legacy_cli.py` maps original packer tokens (`-d16m`, `-mt4`, `-mtt0`, `-mtb32m`,
-  `-tt4`, `-oh/-os`, `-fba/-fbb`, `-ldmf/-ldl/-ldc/-lde`, `-dt*`, …) and decoder positional
-  calls (`cls-lolz_x64.exe IN OUT`) to `build/loly a`/`x`; enforces atomic writes,
-  overwrite safety and path handling. Tolerates legacy/unknown tokens; model pins
-  without modern switches are accepted/ignored.
-- Wrapper names `lolz_x64.exe`, `cls-lolz_x64.exe`, `cls-lolz_x86.exe`, `loly-compat`
-  are provided in `tools/compat/`.
-- Parses `<exe dir>/CLS.ini` (section `lolz`, keys `Bufsize`, `transfer_*`,
-  `MaxThreadsUsage`, `MaxMemoryUsage`, `ldmfTempPath/MaxMemoryUsage/DeleteTmp`) and
-  expands `arc.ini` `[External compressor:lolz]` `packcmd`/`unpackcmd`.
-- **Verified**: 109/109 checks (`python3 -I tools/compat/test_compat.py`): option profiles
-  over fixtures decode exact with `loly x` and compat unpack; compat-packed streams decode
-  exact in the original oracle; original-packed streams (ldmf/mtt0/mtt1/mt2) decode
-  through compat unpack; simulated FreeArc `arc.ini` commands.
-- Current limits: Python prototype spawning `build/loly` (not a native Windows drop-in);
-  `--threads` remains single-worker; native FPC integration is next.
+- **Entry points**: `loly compat pack|unpack ...`, and argv[0] basename dispatch via raw
+  `System.argv[0]`: symlinks/copies named `lolz_x64.exe`, `cls-lolz_x64.exe`,
+  `cls-lolz_x86.exe`, `loly-compat` behave like legacy wrappers (and find `CLS.ini` next
+  to the alias). Wrapper scripts remain in `tools/compat/` as reference.
+- **Packer grammar**: separate legacy tokens mapped to C encoder options with original
+  clamps/quirks (`-d16m`, `-mt4/-mt0/-mt17`, `-mtt`, `-mtb32m`, `-tt4`, `-oh/-os`,
+  `-fba/-fbb`, `-ldmf/-ldl/-lde/-ldc`, `-dt*`, model pins tolerated, `-m=` ignored,
+  colon truncation); calls `loly_encode` directly. `-mt` now maps to real multithreading
+  (`--threads`), `-ldmf*` to the C ldmf encoder.
+- **Decoder**: positional `IN OUT` maps to `loly_decode` (default overwrite, atomic temp,
+  output==input refused, `--max-output=0` default). Reads `<exe dir>/CLS.ini` (section
+  derived `cls-<method>`/`--section`, keys `Bufsize`, `transfer_*`, `MaxThreadsUsage`,
+  `MaxMemoryUsage`, `ldmfTempPath/MaxMemoryUsage/DeleteTmp`, `-Key=val` overrides) and
+  `arc.ini` `[External compressor:lolz]` `packcmd`/`unpackcmd` expansion helpers.
+- **Verified**: `tests/cli/compat_smoke.sh` **277/277** checks (mapping, fixtures, paths
+  with spaces/`--`, overwrite, CLS.ini discovery/floors/caps/overrides, symlink aliases,
+  simulated FreeArc invocation, optional Wine oracle); native `--print-json` matches the
+  Python prototype field-for-field on 47 cases; `tools/compat/test_compat.py` 109/109 and
+  CLS mock 51 checks remain as reference. Existing modern CLI tests (133) and decoder
+  fixtures (112) still pass.
+- **Limits**: Linux native only today; Windows alias copies/CLS worker/DLL are future
+  work; model pins without C options (`-pc/-cm/-dm/-gm/...`) are accepted/ignored;
+  CLS runtime-only keys are parsed/reported but not mapped in file mode; stream bytes can
+  differ from the original (format compatibility is verified).
 
 ## CLS transfer mode
 
@@ -43,9 +53,10 @@ and mappings (`IOEvent_`, `IOCompleteEvent_`, `IO_MapFile_`,
 
 `tools/compat/cls_protocol_mock.py` simulates that protocol on Linux against a real
 `loly x` worker (51 checks pass: handshake, chunking, ring, callbacks, suffix probing,
-error path, op dispatch). A real Windows drop-in needs an FPC/C worker executable and
-optionally a 32-bit `cls-lolz.dll` exporting `ClsMain`; named objects/WoW64/unarc/Inno
-remain untested on Windows until that implementation and VM runs.
+error path, op dispatch). The native FPC compat layer detects CLS-transfer invocations
+(`d|e - - -idx=NN`) and rejects them cleanly on Linux with diagnostics (`--print-command`/
+JSON), pending a Windows worker executable and optional 32-bit `cls-lolz.dll` exporting
+`ClsMain`; named objects/WoW64/unarc/Inno remain untested on Windows until then.
 
 ## Arc.ini example
 

@@ -51,15 +51,18 @@ See `docs/encode-testing.md`.
 
 Current `main` results: **20/20** quick PASS with all three decoders (1.66 MB → 1.18 MB,
 ratio 0.7090) and **71/71** full corpus (8.51 MB → 1.58 MB, ratio 0.1855; 0.1854 with
-`--ldmf=off`). The encoder differential fuzz tool `tests/extra/encode_fuzz.py` passed
-167/167 cases (24/24 original oracle, deterministic 167/167, no leaks/crashes); see
-`docs/re/encode-fuzz-notes.md`.
+`--ldmf=off`). `--threads 4` quick: 20/20, ratio 0.7183 (mtt0 per-stream model reset);
+full `--threads 4` 71/71 ratio 0.1957. The encoder differential fuzz tool
+`tests/extra/encode_fuzz.py` passed 167/167 cases (24/24 original oracle, deterministic
+167/167, no leaks/crashes); see `docs/re/encode-fuzz-notes.md`. Native compat smoke:
+`tests/cli/compat_smoke.sh` 277/277.
 
 Benchmarks and legacy compatibility checks:
 
 ```sh
 python3 -I tools/bench/compare_lolz.py --corpus fixtures --levels 1,3,5 --no-oracle
-python3 -I tools/compat/test_compat.py     # 109 checks (legacy CLI + CLS mock)
+tests/cli/compat_smoke.sh                  # 277 checks (native FPC compat + aliases)
+python3 -I tools/compat/test_compat.py     # 109 checks (Python prototype + CLS mock)
 ```
 
 See [[Benchmarks]] and [[Compatibility]].

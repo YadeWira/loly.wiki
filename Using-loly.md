@@ -10,7 +10,8 @@ The full specification is [`docs/CLI.md`](https://github.com/YadeWira/loly/blob/
 
 | command | what it does | status |
 |---|---|---|
-| `loly a FILE...` | compress `FILE` → `FILE.lolz` | works on `main`: literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5; true multithreading in progress |
+| `loly a FILE...` | compress `FILE` → `FILE.lolz` | works on `main`: literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5, multithreading/multi-stream (`--threads`) |
+| `loly compat ...` | legacy CLI (`pack`/`unpack`) and argv0 aliases `lolz_x64.exe` / `cls-lolz_x64.exe` | native FPC layer, `CLS.ini`/`arc.ini` mapping; Windows CLS transfer mode pending |
 | `loly x FILE...` | decompress `FILE.lolz` → `FILE` (or `FILE.out`) | works (decoder 100 %) |
 | `loly t FILE...` | decode and verify without writing | works |
 | `loly info FILE...` | human-readable stream header/parameters | works |
