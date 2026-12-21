@@ -44,4 +44,5 @@ Full specification: [`docs/CONTAINER.md`](https://github.com/YadeWira/loly/blob/
   whole-container mode, split volumes or streaming I/O yet. Filters are one per container
   (no mixed filters per entry). Progress/cancellation (post-0.3.0 main) covers
   `read+hash`, OSREP passes, `unfilter osrep` + `sha256`; external SREP has no internal
-  progress; Ctrl+C is polled during read/hash and OSREP safe points.
+  progress (codec stages carry `[osrep]`/`[srep]` tags by default); Ctrl+C is
+  polled during read/hash and OSREP safe points.
