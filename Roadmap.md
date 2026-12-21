@@ -4,6 +4,23 @@ Ideas and work items for **after 0.3.0**; not a compatibility promise. Full list
 details in [`docs/ROADMAP.md`](https://github.com/YadeWira/loly/blob/main/docs/ROADMAP.md).
 Only lolz **v22c4b** is in scope.
 
+## Priority order (Wira, 2026-12-21: easiest first, hardest last)
+
+1. **Quick wins:** stale staging cleanup in `--clean-temps`, per-entry/filter-step
+   progress, container filters/excludes, refresh 35-case benchmarks for 0.3.0, docs/CI
+   hygiene.
+2. **Medium:** container metadata policy, split volumes, streaming stdin/stdout,
+   public library/API, OSREP v6/CLI + more params, `libsrep`, filter benchmarks,
+   real Windows SREP test, reproducible/static builds and wider CI/platforms.
+3. **Medium-hard (codec tuning):** encoder class 0/extra literal models/exposed knobs,
+   special-model price selection, detector segmentation/width, ldmf/level tuning;
+   decoder memory/cache tuning and more fuzzing/sanitizers.
+4. **Hard:** optional container solid mode, multithreaded decoder, SIMD/assembly hot
+   paths, real Windows 7/10/x86 VM matrix and FreeArc/unarc tests.
+5. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
+   32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
+   container/layer or future version). Reading ytool `.ytp` stays separate scope.
+
 ## Completed in 0.3.0 (2026-12-21)
 
 - **Live progress bar/details** (`--progress=auto|always|never`, `--no-progress`) for
