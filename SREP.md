@@ -66,12 +66,25 @@ loly x/t --srep-path=PATH CONTAINER...
   SIGKILL may leave a temp dir). `libsrep.so`/`srep.dll` library integration is not
   implemented yet.
 
+## Progress and cancellation (post-0.3.0 main)
+
+Container creation/extraction/verification reports `filter osrep read+hash NAME`, the
+three OSREP encoder passes (`pass 1/3` filter, `2/3` matches, `3/3` blocks) with
+per-pass bytes/percent/elapsed/speed/ETA, `unfilter osrep` decode progress and
+`unfilter osrep sha256` verification through the normal `--progress` UI (stderr only,
+TTY bar or plain lines, `-q`/`--json` unchanged). External SREP shows a static filter
+stage line (driver exposes no internal progress). SIGINT/TERM/HUP is polled while
+reading/hashing container files (64 KiB chunks) and at OSREP safe points (256 KiB finder
+pieces, block boundaries, decode chunks); cancellation exits 128+sig promptly, cleans
+temporaries/staging and publishes nothing. SREP children are killed as before.
+
 ## Limits and tests
 
 - No mixed filters, no solid/cross-entry dedup, no v6 OSREP, no libsrep; OSREP adds stream
   overhead so can be larger than raw `.lly` on small/already-compressible data (loly's
   `ldmf` already catches many repeats). Ratio/speed on larger corpora still to benchmark.
-- `tests/cli/srep_smoke.sh` (285 checks; 326 with local SREP 3.93a via `LOLY_TEST_SREP`)
+- `tests/cli/srep_smoke.sh` (294 checks; 335 with local SREP 3.93a via `LOLY_TEST_SREP`)
   covers OSREP roundtrips/params/determinism, folders, dry-run/overwrite/JSON/list/info,
-  malformed containers, raw `.lly` unchanged, committed fixtures, fake/missing/cancelled
-  SREP driver and temp cleanup.
+  malformed containers, raw `.lly` unchanged, committed fixtures, read+hash/filter/
+  unfilter/sha256 progress details, prompt OSREP SIGINT cancellation, fake/missing/
+  cancelled SREP driver and temp cleanup.

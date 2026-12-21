@@ -6,9 +6,9 @@ Only lolz **v22c4b** is in scope.
 
 ## Priority order (Wira, 2026-12-21: easiest first, hardest last)
 
-1. **Quick wins:** stale staging cleanup in `--clean-temps`, per-entry/filter-step
-   progress, container filters/excludes, refresh 35-case benchmarks for 0.3.0, docs/CI
-   hygiene.
+1. **Quick wins:** stale staging cleanup in `--clean-temps`, container filters/excludes,
+   refresh 35-case benchmarks for 0.3.0, docs/CI hygiene. (Filter read/hash/pass/decode/
+   sha256 progress and prompt OSREP cancellation landed on main after 0.3.0.)
 2. **Medium:** container metadata policy, split volumes, streaming stdin/stdout,
    public library/API, OSREP v6/CLI + more params, `libsrep`, filter benchmarks,
    real Windows SREP test, reproducible/static builds and wider CI/platforms.
@@ -19,7 +19,7 @@ Only lolz **v22c4b** is in scope.
    paths, real Windows 7/10/x86 VM matrix and FreeArc/unarc tests.
 5. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
-   container/layer or future version). Reading ytool `.ytp` stays separate scope.
+   container/layer or future version). Reading ytool `.ytp` is discarded / not planned.
 
 ## Completed in 0.3.0 (2026-12-21)
 
@@ -53,7 +53,7 @@ Only lolz **v22c4b** is in scope.
   streaming stdin/stdout and a documented public library/API.
 - **Dedup pipeline refinements**: OSREP v6/CLI modes and more parameters, `libsrep.so`/
   `srep.dll` driver, real Windows SREP runtime testing, larger-corpus ratio/speed
-  benchmarks; reading ytool `.ytp` containers is separate scope.
+  benchmarks; reading ytool `.ytp` containers is discarded / not planned.
 - **Encoder tuning**: class 0 tokens, extra literal models, exposed model-context knobs,
   special-model price-optimal token selection, detector segmentation/width estimation,
   further ldmf/level tuning.

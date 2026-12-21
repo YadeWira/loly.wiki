@@ -67,8 +67,10 @@ Yes since 0.3.0: `--progress=auto|always|never` (default auto only when stderr i
 and `--no-progress`. TTY gets a portable ASCII bar with per-file index, percent, stage/
 pass, processed/total input, output bytes, elapsed, speed, ETA and overall; redirected
 stderr with `always` gets plain periodic lines. Progress goes only to stderr, `-q`
-suppresses it and `--json` stdout stays clean. The container filter step itself has no
-incremental progress yet.
+suppresses it and `--json` stdout stays clean. Filtered containers show `read+hash`,
+OSREP `pass 1/3..3/3`, `unfilter osrep` and `unfilter osrep sha256` detail; external
+SREP has no internal progress. Ctrl+C is polled while reading/hashing and at OSREP safe
+points, so it exits promptly with no output/temp leftovers.
 
 **Does loly fix the crashes/bugs of the original decoder?**
 Yes. Malformed input yields a clean error (exit 1), never a crash, hang, partial output or

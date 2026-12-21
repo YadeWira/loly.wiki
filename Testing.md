@@ -56,7 +56,7 @@ Results on v0.3.0: **20/20** quick PASS with all three decoders (`1,178,345 B`, 
 WP38 extra tuned candidate costs ~1.2x encode time on corpus. The encoder differential
 fuzz tool `tests/extra/encode_fuzz.py` passed 167/167 cases (24/24 original oracle,
 deterministic 167/167, no leaks/crashes). Native compat smoke `tests/cli/compat_smoke.sh`
-277/277; `make check` 206 CLI + 279 container + 285 srep checks (326 with local SREP
+277/277; `make check` 206 CLI + 279 container + 294 srep checks (335 with local SREP
 3.93a); decoder 112/112 on Linux x64 full, Linux x86 decoder-only and Linux x64
 decoder-only; Windows binaries under Wine 10 verified with selftests 67/67 and
 container/OSREP roundtrips; WP39 hot-path decode ~2.3x–4.4x faster on large streams,
@@ -68,10 +68,11 @@ ASan/UBSan clean, scalar `-mno-sse2` identical.
   paths (nested/space/UTF-8, `..`/absolute/backslash/colon/empty/duplicate/case), empty
   dirs, multiple entries, extraction staging, overwrite/force, dry-run/JSON/stats/
   max-output, malformed/truncated input, content-magic detection, v1 compatibility.
-- `tests/cli/srep_smoke.sh` (285 checks; 326 with `LOLY_TEST_SREP`): embedded OSREP
+- `tests/cli/srep_smoke.sh` (294 checks; 335 with `LOLY_TEST_SREP`): embedded OSREP
   roundtrips/params/determinism, folders/filters, list/info/JSON metadata, malformed
-  containers, raw `.lly` unchanged, committed OSREP/v1 fixtures, fake/missing/cancelled
-  SREP driver and temp cleanup, optional real SREP roundtrips/warning.
+  containers, raw `.lly` unchanged, committed OSREP/v1 fixtures, read+hash/filter/
+  unfilter/sha256 progress details, prompt OSREP SIGINT cancellation, fake/missing/
+  cancelled SREP driver and temp cleanup, optional real SREP roundtrips/warning.
 
 Benchmarks and legacy compatibility checks:
 
