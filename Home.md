@@ -25,16 +25,19 @@ for the known non-reproduced original defects.
 
 Encoding status: `loly a` now compresses on `main` with a real C codec core: type-0 chunks,
 literals + LZ (greedy/lazy/optimal DP with exact price model, `auto` selection, presets
-`--level 1..5`), `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk, plus
-**special-model detection in C** (DXT1/3/5, raw 8/16/24/32, o1 position contexts with
-conservative per-chunk auto-selection). Results: 71/71 full encoder corpus (8.51 MB → 1.58
-MB, ratio **0.1854**) and 20/20 quick with the original oracle (ratio 0.7088); text64k
-17,777 → 16,550, exe16k 1,391 → 1,357. A Python **ldmf encoder prototype**
-(`tools/ref/lolz_refenc_ldmf.py`) is validated against both decoders (12/12 streams,
-no-match blobs byte-identical, 21 MiB repeat beats the original by 423 B) and awaits its C
-port. Remaining: C `ldmf` encoder, multithreading/`--threads`, legacy compatibility.
-
-## Quick start
+`--level 1..5`), `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk,
+**special-model detection in C** (DXT1/3/5, raw 8/16/24/32, o1 contexts, conservative
+auto-selection) and a **C ldmf encoder** (byte-identical no-match blobs, active
+long-distance spans, `--ldmf=on/off/min-len/memory/parser`; `mtt1` forces it off). Results:
+71/71 encoder corpus (8.51 MB → 1.58 MB, ratio **0.1855** with ldmf on; 0.1854 off) and
+20/20 quick with the original oracle (ratio 0.7090); 35-case **benchmarks** (`docs/BENCHMARKS.md`):
+L1/L3/L5 aggregate ratios 25.62/24.69/24.14 %, loly streams accepted by the original
+decoder, big wins on raw/DXT/structured data; 21 MiB repeat 1.064 MB at L3 vs 1.054 MB
+oracle, 1.054.104 B at L1 detect-off (423 B below oracle). A **legacy compatibility
+prototype** (`tools/compat/`, `docs/compat.md`) maps original CLI/`CLS.ini`/`arc.ini` and
+mocks the CLS protocol (109/109 checks). Remaining: true multithreading/`mt>1`/multi-stream
+`mtt1`, production integration of the compat layer (native FPC/Windows CLS), then polish
+and release.
 
 ```sh
 make                          # build/loly (FreePascal + C, no external libraries)
@@ -55,6 +58,8 @@ tests/run_diff.sh -- tests/decoders/loly.sh   # differential fixtures
 - [[Building]] — toolchain, build targets, tests.
 - [[Source layout|Source-layout]] — where everything lives.
 - [[Testing]] — fixture corpus, differential harness, encoder harness, fuzz tools.
+- [[Benchmarks]] — loly vs original lolz (ratio, speed), current numbers.
+- [[Compatibility]] — legacy CLI, `CLS.ini`/FreeArc and CLS protocol status.
 - [[Releases]] — versions and changes.
 - [[FAQ]] — common questions.
 

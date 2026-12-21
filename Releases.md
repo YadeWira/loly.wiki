@@ -46,8 +46,21 @@ tag.
   `docs/re/refenc-parser-notes.md`, `docs/re/refenc-ldmf-notes.md`,
   `docs/re/encode-fuzz-notes.md`, fixes to `refdec` (`-dt0` type 0x3e row) and DXT5
   `dmY=4` cost in the C decoder, `oracle.sh` absolute-path support.
-- Next: C port of the `ldmf` encoder (plus `mtt1`/multi-stream), multistream `mtt0`
-  threading, legacy FreeArc/CLS compatibility, then final benchmarks and release.
+- **C ldmf encoder** (`lolz_enc_ldmf.{c,h}`, Wave 9): inverse blobs, `f1..f4`, regular +
+  flush descriptors, `--ldmf=on/off/min-len/memory/parser`, per-thread blob framing,
+  long-distance spans with hash-grid finder, raw-safety, `mtt1` forces ldmf off. No-match
+  blobs byte-identical; 21 MiB repeat L3 1,063,884 B vs 2,112,371 B ldmf0 (oracle
+  1,054,527 B), L1 detect-off 1,054,104 B (423 B below oracle); full corpus ratio 0.1855
+  (lmdf off 0.1854), quick oracle 0.7090.
+- **Benchmarks suite** (`tools/bench/`, `docs/BENCHMARKS.md`, Wave 9): 35 cases × 4
+  variants + 30 oracle packs; aggregate L1/L3/L5 25.62/24.69/24.14 %, detection on saves
+  ~3 % bytes, original decoder accepts checked loly streams; full tables and caveats in
+  the report.
+- **Legacy compatibility prototype** (`tools/compat/`, `docs/compat.md`, Wave 9): legacy
+  CLI option mapping, `CLS.ini`/`arc.ini`, wrappers, CLS v0.10 protocol mock; 109/109
+  checks.
+- Next: true multithreading (`--threads`/`mtt0 mt>1`, multi-stream `mtt1`), production
+  integration of legacy compat (FPC native/Windows CLS), final polish and encoder release.
 
 See [`NEWS`](https://github.com/YadeWira/loly/blob/main/NEWS) for release notes and
 [[Progress]] for the current state.

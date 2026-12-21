@@ -15,10 +15,13 @@
 | `src/c/lolz_enc_lz.{c,h}`, `lolz_enc_stream.{c,h}`, `lolz_enc_rans.{c,h}` | encoder LZ/token grammar, stream orchestration/settings/framing (and special models when ported) |
 | `src/c/lolz_enc_models.{c,h}` | C special-model/detection encoder |
 | `src/c/lolz_enc_parser.{c,h}` | C optimal/lazy parser with exact pre-update price model |
+| `src/c/lolz_enc_ldmf.{c,h}` | C ldmf blob/span encoder |
 | `src/c/lolz_tables.{c,h}` | **generated** static tables (do not edit; regenerate with `tools/tables/extract_tables.py`) |
 | `src/c/README.md` | module map, ABI contract, build conventions |
 | `tools/ref/` | Python reference decoder `lolz_refdec.py`; encoder prototypes `lolz_refenc.py`, `lolz_refenc_models.py`, `lolz_refenc_opt.py`, `lolz_refenc_ldmf.py`; notes in `docs/re/refenc-*-notes.md` |
 | `tools/tables/` | table extractor, manifest, verifier |
+| `tools/bench/` | benchmark suite comparing loly with the original binaries |
+| `tools/compat/` | legacy CLI/CLS.ini/arc.ini translator, wrappers, CLS protocol mock |
 | `tools/oracle/` | Wine oracle wrapper for the original binaries |
 | `tests/fixtures/` | 112 committed core fixtures + manifests/inputs |
 | `tests/decoders/loly.sh` | wrapper used by the differential harness |
@@ -30,6 +33,8 @@
 | `docs/CLI.md` | CLI specification |
 | `docs/PROJECT.md` | project context, decisions, rules, status |
 | `docs/re/` | reverse-engineering reports (see [[Reverse engineering|Reverse-engineering]]) |
+| `docs/BENCHMARKS.md` | benchmark methodology and current numbers |
+| `docs/compat.md` | legacy compatibility requirements, mappings and CLS protocol notes |
 | `docs/encode-testing.md` | encoder validation strategy |
 | `Makefile` | build, debug, check targets |
 | `.github/workflows/ci.yml` | CI workflow |

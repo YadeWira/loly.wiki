@@ -7,5 +7,7 @@
 - [[Building]]
 - [[Source layout|Source-layout]]
 - [[Testing]]
+- [[Benchmarks]]
+- [[Compatibility]]
 - [[Releases]]
 - [[FAQ]]
