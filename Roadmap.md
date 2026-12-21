@@ -12,6 +12,18 @@ Only lolz **v22c4b** is in scope.
   with docs, `SHA256SUMS`; output default `.lly` (`.loly` alias, `.lolz` input forever);
   CI updated; Wine 10 verification.
 
+## Planned for 0.3.0 (requested by Wira, 2026-12-21)
+
+- **Live progress bar and operation details** for `a`/`x` (optionally `t`/`bench`): use
+  the existing C codec progress callback (`input_bytes`, `output_bytes`, `total_output`,
+  `stage` = input/header/decode/encode/verify/output/done) instead of cancellation-only.
+  Show percentage when total is known, bytes in/out, stage, elapsed, throughput and ETA
+  where meaningful, per-file and overall for multi-file runs. UX: `--progress=auto|always|never`
+  (or `--no-progress`), auto only on interactive TTY, plain/ASCII fallback for
+  non-TTY/Windows, `-q` suppresses, progress on stderr only so `--json` stdout is never
+  polluted; keep final lines/summary/`--stats`, add formatting/stage/cadence tests and
+  keep callback overhead low.
+
 ## After 0.2.0
 
 - **CLI / container**:
