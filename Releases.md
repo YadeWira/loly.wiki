@@ -32,13 +32,22 @@ tag.
   28/28 fixtures + 40/40 bench streams + 19/19 oracle exact.
 - **Encoder differential fuzz/robustness** (`tests/extra/encode_fuzz.py`, Wave 7): 167/167
   cases, 24/24 original oracle, deterministic 167/167, no leaks/crashes/timeouts.
+- **C optimal/lazy parser and exact prices** (`lolz_enc_parser.{c,h}`, Wave 8): price model
+  matching Python (200k cases/cm, 0 mismatches), greedy/lazy/optimal DP/auto parsers,
+  `--parser-paths/--oh/--os/--fba/--fbb`, level presets 1..5. Full encode corpus ratio
+  **0.1854** (1,577,989 B from 1,579,987), quick oracle ratio **0.7088**; text category
+  −5.92 %, exe −2.43 %, 0 regressions.
+- **Python ldmf encoder prototype** (`tools/ref/lolz_refenc_ldmf.py`, Wave 8): inverse ldmf
+  blob encoder, no-match blobs byte-identical to the original packer (14/14), active
+  long-distance matches validated on 12 streams / 24 decoder checks; 21 MiB repeat
+  1,054,104 B vs original 1,054,527 B and ldmf0 2,102,569 B.
 - Encoder verification harness (`tests/encode/`), fuzz/robustness tools (`tests/extra/`),
   `docs/re/encoder-core.md`, `docs/re/refenc-notes.md`, `docs/re/refenc-models-notes.md`,
-  `docs/re/refenc-parser-notes.md`, `docs/re/encode-fuzz-notes.md`, fixes to `refdec`
-  (`-dt0` type 0x3e row) and DXT5 `dmY=4` cost in the C decoder, `oracle.sh` absolute-path
-  support.
-- Next: C port of the optimal parser/prices; then `ldmf`, multistream/threads and the
-  legacy FreeArc/CLS compatibility layer.
+  `docs/re/refenc-parser-notes.md`, `docs/re/refenc-ldmf-notes.md`,
+  `docs/re/encode-fuzz-notes.md`, fixes to `refdec` (`-dt0` type 0x3e row) and DXT5
+  `dmY=4` cost in the C decoder, `oracle.sh` absolute-path support.
+- Next: C port of the `ldmf` encoder (plus `mtt1`/multi-stream), multistream `mtt0`
+  threading, legacy FreeArc/CLS compatibility, then final benchmarks and release.
 
 See [`NEWS`](https://github.com/YadeWira/loly/blob/main/NEWS) for release notes and
 [[Progress]] for the current state.

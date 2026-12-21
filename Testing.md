@@ -50,7 +50,7 @@ the original decoder fails (e.g. `-dt0` type `0x3e`, known original defect).
 See `docs/encode-testing.md`.
 
 Current `main` results: **20/20** quick PASS with all three decoders (1.66 MB → 1.18 MB,
-ratio 0.7099) and **71/71** full corpus (8.51 MB → 1.58 MB, ratio 0.1856). The encoder
+ratio 0.7088) and **71/71** full corpus (8.51 MB → 1.58 MB, ratio 0.1854). The encoder
 differential fuzz tool `tests/extra/encode_fuzz.py` passed 167/167 cases (24/24 original
 oracle, deterministic 167/167, no leaks/crashes); see `docs/re/encode-fuzz-notes.md`.
 
@@ -76,6 +76,10 @@ the DXT5 `dmY=4` cost bug were both found by these tools and fixed.
   refdec and 30/30 original decoder exactness in validation runs.
 - `tools/ref/lolz_refenc_models.py in.bin out.lolz --type 1..7,12..15 --aux N ...` —
   special-model encoder prototype: 109/109 refdec and 33/33 original-oracle cases exact.
+- `tools/ref/lolz_refenc_opt.py` — optimal/lazy parser prototype (price model, `--parser-paths`,
+  `--oh/--os`, `--fba/--fbb`): 28/28 fixtures + 40/40 bench + 19/19 oracle exact.
+- `tools/ref/lolz_refenc_ldmf.py` — ldmf encoder prototype: 12/12 streams on refdec and
+  original oracle (24/24); 21 MiB repeat 1,054,104 B vs original 1,054,527 B.
 
 ## CLI and tables
 

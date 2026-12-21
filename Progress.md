@@ -48,10 +48,10 @@ Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-20).
 | Presets `--level 1..5`, `--dict`, `--block-size`, `--parser-paths`, `--lmode` | done (applied to the LZ encoder) |
 | Python special-model encoder prototype (types 1..7, 12..15: DXT1/3/5, raw 8/16/24/32, o1) | **done** — 109/109 refdec, 33/33 original oracle; matches/beats original on synthetic raw/DXT |
 | C port of special models + automatic detection/classifier | **done** — `lolz_enc_models.{c,h}`: DXT1/3/5, raw 8/16/24/32 (`gm`), o1/pos-mod types; conservative auto-selection; 71/71 full corpus ratio **0.1856** (from 0.2152), 20/20 quick with oracle (ratio 0.7099); 53/53 forced cases match the prototype; 148 fallback fuzz cases exact |
-| Optimal parser and price-based token selection | Python prototype **done** (`tools/ref/lolz_refenc_opt.py`): exact price model, greedy/lazy/optimal/auto parsers; 28/28 fixtures + 40/40 bench streams refdec, 19/19 oracle; text64k 17,777 → 16,392 (-7.8 %) |
+| Optimal parser and price-based token selection | **done in Python and C** — `tools/ref/lolz_refenc_opt.py` (exact price model, greedy/lazy/optimal/auto; 28/28 fixtures, 40/40 bench, 19/19 oracle) and C `lolz_enc_parser.{c,h}` (price model 0 mismatches vs Python; `--parser-paths/--oh/--os/--fba/--fbb`; levels 1..5 map to greedy/lazy/auto + chains 64..192): full corpus ratio **0.1854** (from 0.1856), quick oracle ratio **0.7088**, text −5.92 %, exe −2.43 %, 0 regressions |
 | Encoder differential fuzz/robustness | **done** — `tests/extra/encode_fuzz.py`: 167/167 cases pass, 24/24 original oracle, deterministic 167/167, 0 leaks/crashes |
-| C port of optimal parser/prices and levels tuning | pending (next) |
-| `ldmf` encoding | pending |
+| `ldmf` encoder | Python prototype **done** (`tools/ref/lolz_refenc_ldmf.py`): no-match blobs byte-identical (14/14), active long-distance matches validated (12/12 streams, 24/24 decoders), 21 MiB repeat 1,054,104 B vs original 1,054,527 B / ldmf0 2,102,569 B; C port pending |
+| C port of `ldmf` encoder, `mtt1`/multi-stream | pending (next) |
 | Multithreaded/multi-stream `mtt0` (`--threads`) | pending |
 | CLI legacy compatibility layer (FreeArc/CLS positional CLI) | pending |
 

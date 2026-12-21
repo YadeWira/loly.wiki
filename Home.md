@@ -24,14 +24,15 @@ models (DXT1/3/5, raw 8/16/24/32, o1/position contexts), and `ldmf`. See
 for the known non-reproduced original defects.
 
 Encoding status: `loly a` now compresses on `main` with a real C codec core: type-0 chunks,
-literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk,
-plus **special-model detection in C** (DXT1/3/5, raw 8/16/24/32, o1 position contexts with
+literals + LZ (greedy/lazy/optimal DP with exact price model, `auto` selection, presets
+`--level 1..5`), `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk, plus
+**special-model detection in C** (DXT1/3/5, raw 8/16/24/32, o1 position contexts with
 conservative per-chunk auto-selection). Results: 71/71 full encoder corpus (8.51 MB → 1.58
-MB, ratio **0.1856**) and 20/20 quick with the original oracle (ratio 0.7099). A Python
-optimal/lazy parser prototype with an exact price model (`tools/ref/lolz_refenc_opt.py`)
-won 7.8 % on text64k and is verified against both decoders; the encoder differential fuzz
-tool (`tests/extra/encode_fuzz.py`) passed 167/167 cases. In progress: C port of the
-optimal parser/prices; next: `ldmf` encoding, multithreading, legacy compatibility.
+MB, ratio **0.1854**) and 20/20 quick with the original oracle (ratio 0.7088); text64k
+17,777 → 16,550, exe16k 1,391 → 1,357. A Python **ldmf encoder prototype**
+(`tools/ref/lolz_refenc_ldmf.py`) is validated against both decoders (12/12 streams,
+no-match blobs byte-identical, 21 MiB repeat beats the original by 423 B) and awaits its C
+port. Remaining: C `ldmf` encoder, multithreading/`--threads`, legacy compatibility.
 
 ## Quick start
 
