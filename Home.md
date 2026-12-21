@@ -2,7 +2,8 @@
 
 **loly** is an MIT-licensed, open-source reverse-engineering reconstruction of **lolz v22c4b**,
 the closed-source universal compressor by ProFrager (Krinkels.org, 2016–2018; last public
-build 2018-12-30). The original author abandoned the project and only Windows binaries remain;
+build 2018-12-30). The project appears abandoned by its creator (not confirmed) and only
+Windows binaries remain;
 loly keeps lolz streams readable (and aims to make them writable) on current systems with an
 independent implementation in **FreePascal + C** (FreePascal for the safety-critical layer,
 C for codec hot paths). No external libraries.

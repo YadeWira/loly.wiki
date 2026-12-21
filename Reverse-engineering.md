@@ -5,8 +5,9 @@
 **lolz** is a closed-source, universal compressor by **ProFrager** (Krinkels.org), published
 in late 2017 and updated through December 2018. It became popular in game repacks because
 it compressed structured data better than LZMA while decompressing quickly (~100 MB/s in
-forum tests), and was integrated with FreeArc and Inno Setup/`unarc.dll`. The author
-abandoned it; only Windows binaries remain. There is no source code, no official format
+forum tests), and was integrated with FreeArc and Inno Setup/`unarc.dll`. The project
+appears abandoned by its creator (not confirmed with certainty); only Windows binaries
+remain. There is no source code, no official format
 document, and the author stated that **each version is incompatible with the others**
 (decoders only read streams written by their own packer version).
 
