@@ -12,10 +12,11 @@
 | `src/c/lolz_lz.{c,h}` | LZ core decode: tokens, match classes, literal/rep models |
 | `src/c/lolz_models.{c,h}` | detection dispatch, DXT and raw special models |
 | `src/c/lolz_ldmf.{c,h}` | ldmf blob decoding, state machine, virtual memory |
-| `src/c/lolz_enc_*.{c,h}` | encoder compression modules (in progress) |
+| `src/c/lolz_enc_lz.{c,h}`, `lolz_enc_stream.{c,h}`, `lolz_enc_rans.{c,h}` | encoder LZ/token grammar, stream orchestration/settings/framing (and special models when ported) |
+| `src/c/lolz_enc_models.{c,h}` | C special-model/detection encoder (in progress) |
 | `src/c/lolz_tables.{c,h}` | **generated** static tables (do not edit; regenerate with `tools/tables/extract_tables.py`) |
 | `src/c/README.md` | module map, ABI contract, build conventions |
-| `tools/ref/` | Python reference decoder `lolz_refdec.py`, reference encoder `lolz_refenc.py`, READMEs |
+| `tools/ref/` | Python reference decoder `lolz_refdec.py`, reference encoder `lolz_refenc.py`, special-model prototype `lolz_refenc_models.py`, optional parser prototype, READMEs |
 | `tools/tables/` | table extractor, manifest, verifier |
 | `tools/oracle/` | Wine oracle wrapper for the original binaries |
 | `tests/fixtures/` | 112 committed core fixtures + manifests/inputs |

@@ -44,11 +44,14 @@ Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-20).
 |---|---|
 | Raw/store encoder (`loly a`, type `0x3F` raw-copy chunks) | done, oracle-compatible |
 | Python reference encoder: literals + greedy LZ, `cm=0`/`cm=1`, raw fallback | done, validated (28/28 refdec, 30/30 original decoder) |
-| C compressing encoder core (port of the reference encoder) | in progress |
-| Special models / detection encoding (DXT, raw, o1) | in progress (Python prototype) |
-| Optimal parser, presets/levels tuning | pending |
+| C compressing encoder core: literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw fallback, multi-block/multi-chunk, `mtt0`/`mtt1` framing | **done** — 71/71 encode corpus (8.51 MB → 1.83 MB, ratio 0.2152), 20/20 quick with original oracle; 112/112 decoder fixtures, 133 CLI checks |
+| Presets `--level 1..5`, `--dict`, `--block-size`, `--parser-paths`, `--lmode` | done (applied to the LZ encoder) |
+| Python special-model encoder prototype (types 1..7, 12..15: DXT1/3/5, raw 8/16/24/32, o1) | **done** — 109/109 refdec, 33/33 original oracle; matches/beats original on synthetic raw/DXT |
+| C port of special models + automatic detection/classifier | in progress |
+| Optimal parser and price-based token selection | Python prototype in progress |
+| Encoder differential fuzz/robustness | in progress |
 | `ldmf` encoding | pending |
-| Multistream/multithread framing (`mtt0`/`mtt1`) | pending |
+| Multithreaded/multi-stream `mtt0` (`--threads`) | pending |
 | CLI legacy compatibility layer (FreeArc/CLS positional CLI) | pending |
 
 Encoder targets are format validity and compatibility first, then ratio/speed. Per the

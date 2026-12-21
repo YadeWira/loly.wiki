@@ -42,13 +42,16 @@ It validates framing, lengths, bounds and structure, but the format has no check
 damaged stream can decode to wrong bytes undetected. `loly t` verifies safe decoding only.
 
 **What about `loly a` (compression)?**
-v0.1.0 is decoder-only. On `main`, `loly a` writes valid raw-copy (store) streams and a
-compressed encoder is in active development; see [[Progress]].
+v0.1.0 is decoder-only. On `main`, `loly a` compresses with a real C codec core: type-0
+chunks, literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw fallback, multi-block and
+`mtt0`/`mtt1` framing. Detection/special models in C, optimal parsing, `ldmf` and
+multithreading are in progress; see [[Progress]].
 
 **What is the compression ratio?**
-The Python reference encoder already approaches the original on text/executables with a
-greedy LZ parser; raw image/DXT data still needs special-model encoders. The C encoder is
-being ported and tuned; benchmarks will follow in later releases.
+Current C encoder: 8.51 MB corpus → 1.83 MB (ratio 0.2152; 20/20 quick cases with the
+original oracle). The Python special-model prototype already matches or beats the original
+on synthetic raw/DXT data, but its C port and a price-based optimal parser are still
+pending; full benchmarks will follow in later releases.
 
 **Which platforms are supported?**
 Linux x86_64 is tested and built in CI. Source is portable FPC + C; Windows/macOS builds

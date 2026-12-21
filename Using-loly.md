@@ -10,7 +10,7 @@ The full specification is [`docs/CLI.md`](https://github.com/YadeWira/loly/blob/
 
 | command | what it does | status |
 |---|---|---|
-| `loly a FILE...` | compress `FILE` → `FILE.lolz` | raw/store valid streams now; compressed encoder in progress |
+| `loly a FILE...` | compress `FILE` → `FILE.lolz` | works on `main`: literals + greedy LZ, `cm=0`/`cm=1`, raw fallback; special models/detection in progress |
 | `loly x FILE...` | decompress `FILE.lolz` → `FILE` (or `FILE.out`) | works (decoder 100 %) |
 | `loly t FILE...` | decode and verify without writing | works |
 | `loly info FILE...` | human-readable stream header/parameters | works |

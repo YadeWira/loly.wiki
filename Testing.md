@@ -49,6 +49,9 @@ reports stream size/ratio/overhead/timings in a JSON report. `WARN` marks cases 
 the original decoder fails (e.g. `-dt0` type `0x3e`, known original defect).
 See `docs/encode-testing.md`.
 
+Current `main` results: **20/20** quick PASS with all three decoders (1.66 MB → 1.30 MB,
+ratio 0.7787) and **71/71** full corpus (8.51 MB → 1.83 MB, ratio 0.2152).
+
 ## Fuzz and robustness tools
 
 - `tests/extra/fuzz_diff.py` — random valid input/option differential fuzz (pack via
@@ -67,6 +70,8 @@ the DXT5 `dmY=4` cost bug were both found by these tools and fixed.
   23 WP3 samples + 44 DXT + 24 raw `gm` cases.
 - `tools/ref/lolz_refenc.py in.bin out.lolz [--cm 0|1] [--no-lz] [--dict F] ...` — 28/28
   refdec and 30/30 original decoder exactness in validation runs.
+- `tools/ref/lolz_refenc_models.py in.bin out.lolz --type 1..7,12..15 --aux N ...` —
+  special-model encoder prototype: 109/109 refdec and 33/33 original-oracle cases exact.
 
 ## CLI and tables
 

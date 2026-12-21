@@ -23,10 +23,13 @@ models (DXT1/3/5, raw 8/16/24/32, o1/position contexts), and `ldmf`. See
 [[Progress]] for the breakdown and test counts, and [[Safety and robustness|Safety-and-robustness]]
 for the known non-reproduced original defects.
 
-Encoding status: `loly a` writes valid raw-copy streams (type `0x3F`, no compression yet);
-a validated Python reference encoder (`tools/ref/lolz_refenc.py`) already emits compressed
-type-0 chunks (literals + greedy LZ, `cm=0`/`cm=1`, raw fallback) and is being ported to C.
-Special-model/detection encoding, `ldmf` encoding, optimal parsing and multithreading follow.
+Encoding status: `loly a` now compresses on `main` with a real C codec core (type-0 chunks,
+literals + greedy hash-chain LZ, `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk):
+71/71 encoder corpus (ratio 0.2152), 20/20 quick cases decoded by the original oracle. The
+Python special-model prototype (`tools/ref/lolz_refenc_models.py`) adds DXT/raw/o1
+detection types with 109/109 refdec and 33/33 original-oracle streams. In progress: C port
+of the special models + automatic detection, optimal parser/prices, `ldmf` encoding and
+multithreading.
 
 ## Quick start
 
