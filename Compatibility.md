@@ -9,7 +9,7 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
 - loly-encoded streams are accepted by the original decoder on all checked cases (20/20
   quick oracle suite, 28/28 benchmark streams, targeted DXT/raw/multi-block/ldmf cases).
 - Other lolz versions are **not** supported (the format changed between versions); their
-  streams are rejected cleanly.
+  streams are rejected cleanly. Only v22c4b is in scope; older versions are not planned.
 
 ## Legacy compatibility (native FPC)
 

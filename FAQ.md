@@ -16,12 +16,13 @@ No. The reference binaries are only an oracle during development/testing. They a
 redistributed in the repository.
 
 **Which lolz versions are supported?**
-Only **v22c4b** (the last public build, 2018-12-30) for now. Original versions are
-mutually incompatible; older streams (`v21a7`, `v20d3`, etc.) are future work.
+Only **v22c4b** (the last public build, 2018-12-30). Original versions are mutually
+incompatible; reconstructing older lolz versions (`v21a7`, `v20d3`, etc.) is **out of
+scope / not planned**.
 
 **Can `loly` read an older `.arc`/repack made with another lolz version?**
-Not yet; streams from other lolz versions are cleanly rejected rather than decoded with
-wrong output.
+No; streams from other lolz versions are cleanly rejected rather than decoded with wrong
+output (only v22c4b is targeted).
 
 **Is the compression lossless?**
 Yes. Decoding reconstructs the exact bytes; encoder round-trips are verified before

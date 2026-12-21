@@ -76,8 +76,8 @@ tag.
 - **Next (0.2.0 release)**: cross-platform binaries following lolz philosophy —
   x64 full binary for Linux/Windows and x86 decoder-only binaries for Linux/Windows
   (Wave 12: Windows x64 port + i386 toolchain), then tag/release with `SHA256SUMS`.
-- After 0.2.0: Windows CLS transfer worker/DLL, minor tuning gaps, optional older lolz
-  versions.
+- After 0.2.0: Windows CLS transfer worker/DLL and minor tuning gaps (older lolz versions
+  are out of scope; only v22c4b is targeted).
 
 See [`NEWS`](https://github.com/YadeWira/loly/blob/main/NEWS) for release notes and
 [[Progress]] for the current state.
