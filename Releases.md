@@ -5,10 +5,70 @@ tag.
 
 | version | date | highlights |
 |---|---|---|
-| main (unreleased after v0.3.0) | 2026-12-21 | OSREP/filter progress details (`read+hash`, `pass 1/3..3/3`, `unfilter`, `sha256`), default `[osrep]`/`[srep]` tags on codec progress lines, and prompt Ctrl+C cancellation hooks; SREP static filter stage; tests/docs. See `NEWS` 0.3.1 section. |
+| [v0.4.0](https://github.com/YadeWira/loly/releases/tag/v0.4.0) | 2026-12-21 | **Container metadata, split volumes, streams/API, reproducible builds, OSREP v6/SREP library, benchmarks.** `--clean-temps` stale staging dirs and `--include`/`--exclude` globs; opt-in `.llyc` v3 metadata (`--metadata=basic|full`); split volumes (`--split=SIZE`, auto `.001` read); stdin/stdout pipes; public C/Pascal library (`docs/API.md`, `make lib`, examples, 19 checks); OSREP v6 modes `m0..m5`/`mx` + params, filter progress/cancel integration; SREP shared-library driver (`libsrep.so`/`srep.dll`; fake `.so`/`.dll` loading verified, real `libsrep` runtime unverified) with real SREP 3.95 Windows (Wine) / 3.96 Linux verified; `SOURCE_DATE_EPOCH`, static Linux targets, repro check (9 target pairs + packaging), 5-job CI; refreshed 35-case benchmarks + new 34-case filter benchmark (measured with 0.3.0 codec); 503 CLI / 828 container / 521 srep (516 without decoder-only) / 19 API / 277 compat / 112 decoder checks, selftest 91; Wine 10 selftests 91/91 and v3/split roundtrips. See `NEWS` 0.4.0 section. |
 | [v0.3.0](https://github.com/YadeWira/loly/releases/tag/v0.3.0) | 2026-12-21 | **Folders, filters, progress and tuning.** Live progress bars/details (`--progress=auto|always|never`, `--no-progress`); folder/multi-file `.llyc` containers (v2, v1 compatible; paths/empty dirs/SHA-256/safe paths/atomic staging); optional dedup filters inside containers — embedded MIT OSREP 0.0.23 (`--osrep`, v7/`-m6`, full + decoder-only) and external SREP driver (`--srep`, `--srep-path`); encoder ratio/ldmf improvements (71/71 full ratio 0.18524, quick 0.70851); decoder hot-path speedups (~2.3x–4.4x large streams, byte-identical). Six binaries, archives with OSREP license/docs, `SHA256SUMS`; 206 CLI / 279 container / 285 (326 with SREP) srep / 277 compat / 112 decoder checks, selftest 67. |
 | [v0.2.0](https://github.com/YadeWira/loly/releases/tag/v0.2.0) | 2026-12-21 | **Encoder + cross-platform binaries.** C encoder (`loly a`, levels 1..5, optimal parser, DXT/raw/o1 detection models, ldmf, `--threads` multithreading), native legacy compat layer (`loly compat`, aliases, `CLS.ini`/`arc.ini`), safe modern CLI (`--stats`/`--json`, atomic writes), output default **`.lly`** (`.loly` alias; `.lolz` still accepted). Six prebuilt binaries: Linux/Windows x86_64 full (encode+decode), Linux/Windows x86 and x86_64 decoder-only; archives + `SHA256SUMS`. Verified: 112/112 core + 17/17 large fixtures, decoder fuzz/mutations, 20/20 quick encoder oracle (ratio 0.7090), 71/71 full encoder (ratio 0.1855), 277/277 compat, 245/245 benchmark streams exact / 49/49 original-decoder acceptance. |
 | [v0.1.0](https://github.com/YadeWira/loly/releases/tag/v0.1.0) | 2026-12-20 | **Decoder milestone.** Complete lolz v22c4b decoder in FPC+C behind `loly_encode`-ready ABI: `loly x`/`t`/`info`/`list`; format header/framing, adaptive rANS, LZ core, DXT/raw/o1 special models, ldmf; safe CLI with atomic writes, `--max-output`, JSON/stats; CI green; 112/112 core + 17/17 large fixtures, 100/100 differential fuzz, ASan/UBSan clean. Compression not implemented in this release. |
+
+## 0.4.0 development history (published as v0.4.0; includes unreleased 0.3.1 work)
+
+- **0.3.1 (integrated into 0.4.0)**: OSREP/filter progress details (`read+hash`,
+  `pass 1/3..3/3`, `unfilter`, `sha256`), default `[osrep]`/`[srep]` tags on codec
+  progress lines, prompt SIGINT/TERM/HUP cancellation hooks, SREP static filter stage;
+  `srep_smoke` progress/cancel checks.
+- **WP41 container polish**: `--clean-temps` stale `.loly-tmp-<pid>-<seq>` staging
+  directory cleanup (lstat/ownership/mtime/dead-PID checks; Windows attribute/reparse
+  handling); repeatable `--include=GLOB`/`--exclude=GLOB` (case-sensitive full relative
+  path, `*` crosses `/`, `?` one UTF-8 char; excludes prune, includes keep ancestors/
+  matching dirs; empty container valid; raw unfiltered file rejected exit 2).
+- **WP42 benchmarks**: refreshed current-main 35-case campaign (245/245 exact, 32/32
+  original decode, 49/49 acceptance; aggregate L3 24.685%, L5 24.138%, L1 25.618%;
+  decode ~2x faster vs v0.2.0; encode timing caveat); new `docs/FILTERS-BENCH.md` +
+  `tools/bench/bench_filters.py` (34 cases raw `.lly` vs OSREP/SREP `.llyc`; filters
+  help repetitive/far-repeat/raw-like generated cases, add overhead on small/text/DXT/
+  random; all roundtrips exact). Measured with 0.3.0 codec (unchanged in 0.4.0).
+- **WP43 OSREP/SREP refinements**: embedded OSREP 0.0.23 v7/`-m6` default unchanged plus
+  v6 modes `m0..m5`/`mx` and params `minlen/block/digest/stride/chain/threads/seed/dup`
+  (strict validation, expected-size/max-output caps, decoder-only decode, progress/
+  cancel hooks); SREP shared-library driver `libsrep.so`/`.so.*`/`.dylib`/`srep.dll`
+  (`srep_run`/`srep_version`), explicit path suffix selection, library-first discovery,
+  null/temp handles and stderr capture; real SREP 3.95 Windows (`srep.exe` under Wine
+  10) and 3.96 Linux (`srep64`) verified, old-version warning verified, fake `.so`/
+  `.dll` test libraries verified (not committed); real `libsrep` remains unverified.
+- **WP44 container metadata v3**: opt-in `--metadata=basic|full` (default v2 bytes
+  unchanged); mtime+ns, rwx/sticky modes, POSIX uid/gid, hardlink groups, validated
+  relative symlinks, `user.*` xattrs; Windows stores 100ns mtime, read-only mode, NTFS
+  hardlinks, skips symlinks/owner/xattrs; `x --no-metadata`/`--metadata=none`; strict
+  parse/caps/metadata SHA-256; content/hardlink verification first, dir metadata
+  deepest-first, hardlink copy fallback, merge symlink traversal refusal; list/info/JSON
+  exposure; decoder-only extraction (incl. split).
+- **WP45 split volumes**: `a --split=SIZE` (1 KiB..1 TiB, max 100000 parts) contiguous
+  `.001`... parts for raw `.lly` and `.llyc` (no base file; concatenation byte-identical;
+  staged atomic publish; no-clobber/`-f` stale higher regular parts); automatic `.001`
+  part-set reading (reject direct `.002`, gaps, ambiguous/noncanonical names, symlinks;
+  multi-part container reader; streaming raw decode); decoder-only read; stdin+split
+  works; `--split` with `-o -` exit 2; legacy compat does not read splits; v3+filters.
+- **WP46 streaming and public API**: stdin `-` spooled to registered temp for
+  `a`/`x`/`t`/`info`/`list`/`bench`; `-o -` raw stdout for `a`/`x` with stderr status/
+  stats/progress (`--json` with `-o -` exit 2); container output/extraction to stdout,
+  filter/include/metadata stdin `a`, split to stdout rejected exit 2; `info`/`list`
+  reject `-o` but support `--json -`; Windows binary pipes; `a -o -` verifies before
+  emitting, `x -o -` documents partial prefix; public `src/c/loly.h`, `docs/API.md`,
+  `make lib`/`lib-linux-x64`/`lib-linux-x64-decoder`, `make examples` (C/Pascal),
+  `tests/api_smoke.sh` 19 checks, ABI 2, `loly_decode_stream`/`loly_inspect_stream`.
+- **WP47 reproducible/static/CI**: `SOURCE_DATE_EPOCH` default 1797811200, deterministic
+  C flags/FPC `-Xs`/zero PE timestamps, deterministic archives (`gzip -n`, sorted tar,
+  `zip -X -D`, fixed SHA256SUMS order); `static-linux-x64`, `static-linux-x64-decoder`,
+  `static-linux-x86`, `check_static`; `make check_repro` / `check_repro.sh` (9 target
+  pairs + `--release` packaging); CI jobs Linux x64, Windows x64, Linux/Windows x86
+  decoder, repro-static, macOS (best-effort/unverified locally); Windows imports only
+  system DLLs.
+- **WP48 release docs / merged-main verification**: 503 CLI, 828 container (Linux+Wine+
+  decoder-only; ~800 Linux-only), 521 srep (516 without decoder-only; real SREP skipped
+  in merge suite), 19 API, 277 compat, 112/112 decoder, selftest 91; six targets + three
+  static Linux targets built; Wine 10 selftests 91/91 and v3 full/split roundtrips;
+  real SREP 3.95/3.96 separately verified in WP43; static/repro verified in WP47;
+  macOS CI unverified locally.
 
 ## 0.3.0 development history (published as v0.3.0)
 
@@ -37,7 +97,7 @@ tag.
   ~2.3x–4.4x faster, byte-identical.
 - Release 0.3.0: version strings 0.3.0, NEWS/README/wikis/docs, release staging archives
   include docs/CONTAINER.md, docs/SREP.md, licenses/OSREP-*; six binaries + SHA256SUMS;
-  Windows/Linux decoder-only selftests 67; CI update remains future.
+  Windows/Linux decoder-only selftests 67; CI update remained future at that release; broader CI landed in 0.4.0 (WP47).
 
 ## 0.2.0 development history (published as v0.2.0)
 

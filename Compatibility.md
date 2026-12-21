@@ -12,11 +12,15 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
   cases; 49/49 benchmark acceptance). This output compatibility is **best-effort** within
   v22c4b, not promised forever; loly's own default extension is `.lly` (`.loly` alias)
   while `.lolz` inputs remain supported permanently (Wira, 2026-12-21).
-- **Containers/filters (`.llyc`, 0.3.0)** are loly's own container/layer; original lolz
-  reads only the raw v22c4b streams inside, not `.llyc` containers. Filters (`osrep`/
-  `srep`) live only in container entries; raw `.lly`/`.loly`/`.lolz` streams stay pure
-  v22c4b. Embedded OSREP 0.0.23 is vendored MIT (`contrib/osrep/`); SREP is proprietary,
-  not bundled, and decoding a SREP-filtered container needs the external SREP driver.
+- **Containers/filters (`.llyc`, 0.3.0; v3 metadata and split volumes in 0.4.0)** are
+  loly's own container/layer; original lolz reads only the raw v22c4b streams inside, not
+  `.llyc` containers. Filters (`osrep`/`srep`) live only in container entries; raw
+  `.lly`/`.loly`/`.lolz` streams stay pure v22c4b. Embedded OSREP 0.0.23 is vendored MIT
+  (`contrib/osrep/`; v7/`-m6` and v6 `m0..m5`/`mx`); SREP is proprietary, not bundled, and
+  decoding a SREP-filtered container needs the external SREP executable or shared library
+  driver (`libsrep.so`/`srep.dll`; real `libsrep` runtime unverified). Split volumes are
+  contiguous `.001`... parts whose concatenation is byte-identical to the unsplit raw
+  stream or container.
 - Other lolz versions are **not** supported (the format changed between versions); their
   streams are rejected cleanly. Only v22c4b is in scope; older versions are not planned.
 
@@ -44,14 +48,18 @@ tables.
   with spaces/`--`, overwrite, CLS.ini discovery/floors/caps/overrides, symlink aliases,
   simulated FreeArc invocation, optional Wine oracle); native `--print-json` matches the
   Python prototype field-for-field on 47 cases; `tools/compat/test_compat.py` 109/109 and
-  CLS mock 51 checks remain as reference. 0.3.0 suites: CLI smoke 206, container 279,
-  srep 285 (326 with local SREP 3.93a), decoder 112/112, selftest 67.
-- **Limits**: Windows builds exist (x64 full and x86/x64 decoder-only), verified under
-  Wine 10 (selftests 67, container/OSREP roundtrips); the Windows CLS transfer worker/DLL
-  and a real Windows VM/real SREP test remain future work; model pins without C options
-  (`-pc/-cm/-dm/-gm/...`) are accepted/ignored; CLS runtime-only keys are parsed/reported
-  but not mapped in file mode; stream bytes can differ from the original (format
-  compatibility is verified).
+  CLS mock 51 checks remain as reference. 0.4.0 merged-main suites: CLI smoke 503,
+  container 828 (Linux+Wine+decoder-only; ~800 Linux-only), srep 521 (516 without
+  decoder-only; real SREP skipped in merge suite; 541 with real SREP 3.96), API 19,
+  decoder 112/112, selftest 91; Wine 10 selftests 91/91 and v3/split roundtrips; real SREP
+  3.95 Windows (Wine) verified separately in WP43.
+- **Limits**: legacy `compat` commands do not read split volumes or v3 metadata (they
+  remain raw-stream/compat oriented); x86 decoder-only builds are decode-only; Windows
+  builds exist (x64 full and x86/x64 decoder-only), verified under Wine 10, not a physical
+  Windows VM; the Windows CLS transfer worker/DLL remains future work; model pins without
+  C options (`-pc/-cm/-dm/-gm/...`) are accepted/ignored; CLS runtime-only keys are
+  parsed/reported but not mapped in file mode; stream bytes can differ from the original
+  (format compatibility is verified).
 
 ## CLS transfer mode
 

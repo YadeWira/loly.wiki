@@ -50,40 +50,63 @@ reports stream size/ratio/overhead/timings in a JSON report. `WARN` marks cases 
 the original decoder fails (e.g. `-dt0` type `0x3e`, known original defect).
 See `docs/encode-testing.md`.
 
-Results on v0.3.0: **20/20** quick PASS with all three decoders (`1,178,345 B`, ratio
-**0.70851**; 0.2.0 was 0.70898) and **71/71** full corpus (`1,576,802 B`, ratio **0.18524**;
-0.2.0 was 0.18547), all cases improved or equal; `--ldmf=off` baseline unchanged (0.1854).
-WP38 extra tuned candidate costs ~1.2x encode time on corpus. The encoder differential
-fuzz tool `tests/extra/encode_fuzz.py` passed 167/167 cases (24/24 original oracle,
-deterministic 167/167, no leaks/crashes). Native compat smoke `tests/cli/compat_smoke.sh`
-277/277; `make check` 206 CLI + 279 container + 296 srep checks (337 with local SREP
-3.93a); decoder 112/112 on Linux x64 full, Linux x86 decoder-only and Linux x64
-decoder-only; Windows binaries under Wine 10 verified with selftests 67/67 and
-container/OSREP roundtrips; WP39 hot-path decode ~2.3x–4.4x faster on large streams,
-ASan/UBSan clean, scalar `-mno-sse2` identical.
+Results on v0.3.0 codec (unchanged in 0.4.0): **20/20** quick PASS with all three decoders
+(`1,178,345 B`, ratio **0.70851**; 0.2.0 was 0.70898) and **71/71** full corpus
+(`1,576,802 B`, ratio **0.18524**; 0.2.0 was 0.18547), all cases improved or equal;
+`--ldmf=off` baseline unchanged (0.1854). WP38 extra tuned candidate costs ~1.2x encode
+time on corpus. The encoder differential fuzz tool `tests/extra/encode_fuzz.py` passed
+167/167 cases (24/24 original oracle, deterministic 167/167, no leaks/crashes). Native
+compat smoke `tests/cli/compat_smoke.sh` 277/277; decoder 112/112 on Linux x64 full, Linux
+x86 decoder-only and Linux x64 decoder-only (17 large fixtures also 17/17 in decoder runs);
+WP39 hot-path decode ~2.3x–4.4x faster on large streams, ASan/UBSan clean, scalar
+`-mno-sse2` identical. Refreshed 35-case benchmark campaign: 245/245 exact, 32/32 original
+decode exact, 49/49 original-decoder acceptance; decode ~2x faster than v0.2.0.
 
-## Container / filter suites
+## 0.4.0 suites (merged main)
 
-- `tests/cli/container_smoke.sh` (279 checks): `.llyc` v1/v2 manifest/trailer parsing,
-  paths (nested/space/UTF-8, `..`/absolute/backslash/colon/empty/duplicate/case), empty
-  dirs, multiple entries, extraction staging, overwrite/force, dry-run/JSON/stats/
-  max-output, malformed/truncated input, content-magic detection, v1 compatibility.
-- `tests/cli/srep_smoke.sh` (296 checks; 337 with `LOLY_TEST_SREP`): embedded OSREP
-  roundtrips/params/determinism, folders/filters, list/info/JSON metadata, malformed
-  containers, raw `.lly` unchanged, committed OSREP/v1 fixtures, read+hash/filter/
-  unfilter/sha256 progress details, prompt OSREP SIGINT cancellation, fake/missing/
-  cancelled SREP driver and temp cleanup, optional real SREP roundtrips/warning.
+| suite | checks (merged 0.4.0) |
+|---|---|
+| `tests/cli/cli_smoke.sh` | **503** (includes streaming stdin/stdout, split interaction, v3 metadata, entry selection) |
+| `tests/cli/container_smoke.sh` | **828** with Linux+Wine+decoder-only (~800 Linux-only; Wine v3 checks skipped without Windows binary) |
+| `tests/cli/srep_smoke.sh` | **521** with decoder-only binary (516 without; 500 base); **541** with real SREP 3.96 Linux; +16 optional library checks (`LOLY_TEST_SREP_LIB`) |
+| `tests/api_smoke.sh` | **19** (archive contents, C example, decoder-only C probe, Pascal example) |
+| `tests/cli/compat_smoke.sh` | **277** |
+| `tests/run_diff.sh -- tests/decoders/loly.sh` | **112/112** |
+| `./build/loly selftest` | **91** (all six targets + static; Wine 10 Windows binaries 91/91) |
 
-Benchmarks and legacy compatibility checks:
+Container/filter suites cover:
+
+- `container_smoke.sh`: `.llyc` v1/v2/v3 manifest/trailer/metadata parsing, paths
+  (nested/space/UTF-8, `..`/absolute/backslash/colon/empty/duplicate/case), empty dirs,
+  multiple entries, `--include`/`--exclude` globs, v3 `basic`/`full` metadata
+  (mtime+ns/modes/hardlinks/safe symlinks/xattrs/unsafe-target rejection/`--no-metadata`/
+  merge symlink refusal), split volumes (raw + container + decoder-only, gaps/bad names/
+  `.002` direct entry), extraction staging, overwrite/force, dry-run/JSON/stats/
+  max-output, malformed/truncated input, content-magic detection, v1 compatibility,
+  Windows x64/Wine roundtrips.
+- `srep_smoke.sh`: embedded OSREP v7/v6 roundtrips/params/determinism (all v6 modes
+  `m0..m5`/`mx`, extra params, mode mismatch rejection), folders/filters, list/info/JSON
+  metadata, malformed containers, raw `.lly` unchanged, committed OSREP/v1 fixtures,
+  read+hash/filter/unfilter/sha256 progress details, prompt OSREP SIGINT cancellation,
+  fake/missing/cancelled SREP drivers and temp cleanup, bogus library paths, optional real
+  SREP roundtrips/warning (541) and library-driver tests (+16; test-only fake
+  `libfakesrep.so`/`libfakesrep.dll`).
+- `cli_smoke.sh`: CLI switches/exit codes, streaming stdin/stdout rules and spool/temp
+  cleanup, `--split` staging/no-clobber/stale parts/JSON/dry-run, v3 metadata flags,
+  include/exclude validation, progress/cancel.
+
+## Benchmark and compatibility tools
 
 ```sh
 python3 -I tools/bench/compare_lolz.py --corpus fixtures --levels 1,3,5 --no-oracle
+python3 -I tools/bench/bench_filters.py --list
+python3 -I tools/bench/bench_filters.py --srep-path /path/to/srep64 --work-dir /tmp/filters
 tests/cli/compat_smoke.sh                  # 277 checks (native FPC compat + aliases)
 python3 -I tools/compat/test_compat.py     # 109 checks (Python prototype + CLS mock)
 ```
 
-See [[Benchmarks]], [[Compatibility]], and [[Building]]; release artifacts and platform
-verification are in `docs/PLATFORMS.md`.
+See [[Benchmarks]], [[Compatibility]], and [[Building]]; release artifacts, static/repro
+verification and platform results are in `docs/PLATFORMS.md`.
 
 ## Fuzz and robustness tools
 
@@ -112,10 +135,17 @@ the DXT5 `dmY=4` cost bug were both found by these tools and fixed.
 - `tools/ref/lolz_refenc_ldmf.py` — ldmf encoder prototype: 12/12 streams on refdec and
   original oracle (24/24); 21 MiB repeat 1,054,104 B vs original 1,054,527 B.
 
-## CLI and tables
+## CLI, API and tables
 
 ```sh
-make check                                  # 206 CLI + 279 container + 285 srep checks
+make check                                  # 503 CLI + 828 container + 521 srep + 19 API checks on merged 0.4.0
 python3 -I tools/tables/verify.py           # regenerate tables and validate checksums/compile
-./build/loly selftest                       # 67 checks
+./build/loly selftest                       # 91 checks
 ```
+
+Windows verification details: Wine 10 selftests 91/91 for `windows-x64/loly.exe`,
+`windows-x64-decoder/loly.exe` and `windows-x86/loly.exe`; v3 `basic`/`full` and split
+roundtrips verified; real SREP 3.95 Windows under Wine verified separately in WP43; real
+SREP 3.96 Linux 541 checks; real `libsrep` runtime unverified; macOS CI unverified locally.
+Static/reproducible builds verified in WP47 (`make check_repro` and
+`tools/release/check_repro.sh --all --release` PASS for all 9 target pairs and packaging).

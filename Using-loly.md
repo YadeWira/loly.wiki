@@ -6,31 +6,36 @@ subcommands, readable switches with `=` or a separate value, strict validation, 
 codes, atomic writes and JSON/stats.
 
 The full specifications are [`docs/CLI.md`](https://github.com/YadeWira/loly/blob/main/docs/CLI.md),
-[`docs/CONTAINER.md`](https://github.com/YadeWira/loly/blob/main/docs/CONTAINER.md) and
-[`docs/SREP.md`](https://github.com/YadeWira/loly/blob/main/docs/SREP.md).
+[`docs/CONTAINER.md`](https://github.com/YadeWira/loly/blob/main/docs/CONTAINER.md),
+[`docs/SREP.md`](https://github.com/YadeWira/loly/blob/main/docs/SREP.md) and the public
+library contract [`docs/API.md`](https://github.com/YadeWira/loly/blob/main/docs/API.md).
 
 ## Commands
 
 | command | what it does | status |
 |---|---|---|
-| `loly a FILE...` | compress regular `FILE` → `FILE.lly` raw v22c4b; `DIR` or filtered `FILE` → `.llyc` container | works (0.3.0): literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5, multithreading/multi-stream (`--threads`), folder containers, optional OSREP/SREP filter |
-| `loly compat ...` | legacy CLI (`pack`/`unpack`) and argv0 aliases `lolz_x64.exe` / `cls-lolz_x64.exe` | native FPC layer, `CLS.ini`/`arc.ini` mapping; Windows CLS transfer mode pending |
+| `loly a FILE...` | compress regular `FILE` → `FILE.lly` raw v22c4b; `DIR` or filtered `FILE` → `.llyc` container | works (0.4.0): literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5, multithreading/multi-stream (`--threads`), folder containers, optional OSREP/SREP filter, entry selection, v3 metadata, `--split=SIZE`, stdin/stdout pipes |
+| `loly compat ...` | legacy CLI (`pack`/`unpack`) and argv0 aliases `lolz_x64.exe` / `cls-lolz_x64.exe` | native FPC layer, `CLS.ini`/`arc.ini` mapping; Windows CLS transfer mode pending; does not read split sets |
 | `loly x FILE...` | raw `.lly`/`.loly`/`.lolz` → `FILE` (else `.out`); `.llyc` container → `DIR` (extracts/verifies entries) | works (decoder 100 %) |
-| `loly t FILE...` | decode and verify raw stream, or every container entry + filter + size/SHA-256, without writing | works |
-| `loly info FILE...` | raw stream header/parameters or container summary (filter metadata) | works |
+| `loly t FILE...` | decode and verify raw stream, or every container entry + filter + metadata + size/SHA-256, without writing | works |
+| `loly info FILE...` | raw stream header/parameters or container summary (filter/metadata info) | works |
 | `loly list FILE...` | one-line raw summary or container entry list | works |
 | `loly bench [options] FILE...` | time encode + decode runs (raw streams) | works in full builds; refused cleanly in decoder-only builds |
-| `loly selftest` | checks of the FPC safety layer, codec abi, container/filters (OSREP) | works (67 checks) |
+| `loly selftest` | checks of the FPC safety layer, codec abi, container/filters/metadata/split (OSREP) | works (91 checks) |
 | `loly --version`, `-V` | version, codec core, build | works |
 | `loly --help`, `-h` | help text | works |
 
-`0.3.0` (released) adds live progress, folders/`.llyc` containers and optional
+`0.4.0` (released) adds container metadata v3 (`--metadata=basic|full`), split volumes
+(`--split=SIZE`, automatic `.001` part sets), stdin/stdout pipes, OSREP v6 modes and the
+SREP shared-library driver, entry-selection globs, stale staging cleanup and the public
+C/Pascal library. `0.3.0` added live progress, folders/`.llyc` containers and optional
 OSREP/SREP dedup filters inside containers. `0.2.0` added the encoder, legacy compat and
 six binary targets; `0.1.0` was the decoder-only milestone. Decoder-only binaries
 (`*-decoder`) provide `x`/`t`/`info`/`list`/`selftest`/`compat unpack` (including `.llyc`
-and embedded-OSREP decode) and refuse `a`, `bench` and `compat pack` with exit 1.
+v1/v2/v3, split-volume reading and embedded-OSREP v7/v6 decode) and refuse `a`, `bench`
+and `compat pack` with exit 1.
 
-## Names and formats
+## Names, formats and streams
 
 - `loly a` defaults to **`.lly`** for regular files: `data.bin` → `data.bin.lly` (in the
   input directory unless `-o`/`--output-dir` changes it). Raw output is v22c4b.
@@ -39,46 +44,91 @@ and embedded-OSREP decode) and refuse `a`, `bench` and `compat pack` with exit 1
   extension; renaming a raw stream to `.llyc` still decodes as raw.
 - `loly x` strips a case-insensitive **`.lly`**, **`.loly`** or **`.lolz`** suffix from
   raw stream names; any other suffix gets `.out` appended. For containers it strips
-  `.llyc` to a directory (`-o DIR`/`--output-dir=DIR` also works).
+  `.llyc` to a directory (`-o DIR`/`--output-dir=DIR` also works). Split parts strip the
+  `.NNN` suffix first (`foo.lly.001` → `foo`, `foo.llyc.001` → `foo`).
 - **Extension does not control format detection**: `x`, `t`, `info` and `list` parse the
   content regardless of filename. A valid stream named `mystery` decodes to `mystery.out`
   by default; use `-o NAME` for an exact output name.
 - `.lolz` remains accepted forever for original lolz streams; `.loly` is a loly alias.
   loly output stays valid v22c4b and original-decoder acceptance is checked best-effort,
   but it is not promised forever (Wira, 2026-12-21).
+- **Streaming (0.4.0):** input `-` means stdin for `a`/`x`/`t`/`info`/`list`/`bench`,
+  spooled to a registered private temp file; it cannot be mixed with file inputs or
+  repeated. `a`/`x` with stdin require explicit `-o PATH`, `-o -` or `--output-dir=DIR`
+  (default base names `stdin.lly`, `stdin.out`, `stdin`). `-o -`/`--output=-` writes raw
+  stream bytes to stdout for `a`/`x` only; status/stats/progress/errors go to stderr,
+  `--json` with `-o -` exits 2, and `info`/`list` reject `-o` (but accept `--json -`).
+  Container output/extraction to stdout, filters/includes/metadata with stdin `a`, and
+  split to stdout are rejected (exit 2). Container input from stdin works for
+  `t`/`info`/`list`/`x - -o DIR` via the spool. `a -o -` verifies before emitting; `x -o -`
+  may leave a partial decoded prefix on late errors.
+- **Split volumes (0.4.0):** `a --split=SIZE` (1 KiB..1 TiB, max 100000 parts) writes
+  contiguous `BASE.001`, `.002`, ... parts for raw `.lly` and `.llyc` (no base file;
+  concatenation is byte-identical to the unsplit output). Reading uses the `.001` entry
+  point and discovers contiguous same-base siblings; `.002` given directly, gaps,
+  ambiguous/noncanonical names and symlink parts are rejected.
 
 ## Common switches
 
-- `-o PATH`, `--output=PATH` — output path (one input) or directory.
-- `--output-dir=DIR` — output directory.
-- `-f`, `--force` — replace/merge an existing output (otherwise refused).
+- `-o PATH`, `--output=PATH` — output path (one input) or directory; `-o -` for raw stdout.
+- `--output-dir=DIR` — output directory (exclusive with `-o`).
+- `-f`, `--force` — replace/merge an existing output (otherwise refused); with `--split`
+  removes stale higher regular numbered parts of the same base only.
 - `-th N`, `--threads=N` — worker threads (0 auto or 1..256; default auto).
 - `--max-output=SIZE` — cap decoded output (`x`, `t`; for containers caps original bytes;
   default 256M; `0` = no limit).
 - `--progress=auto|always|never`, `--no-progress` — live progress on stderr (`a`, `x`,
   `t`, `bench`); auto only on a TTY, `-q` suppresses, stdout/`--json` never polluted.
-- `--no-verify`, `--no-sync`, `--clean-temps`, `-n/--dry-run`, `-q/--quiet`,
-  `--stats`, `--json`, `--`.
+- `--no-verify`, `--no-sync`, `--clean-temps` (stale temp files + `.loly-tmp-*` staging
+  dirs, plus system temp for stdin/stdout runs), `-n/--dry-run`, `-q/--quiet`, `--stats`,
+  `--json`, `--`.
+- Split: `--split=SIZE` (`a` only; binary K/M/G suffixes; 1 KiB..1 TiB).
+- Container selection (`a` only): repeatable `--include=GLOB`, `--exclude=GLOB`
+  (case-sensitive full relative path; `*` crosses `/`; `?` one UTF-8 char; other bytes
+  literal; excludes win; selection on an unfiltered raw file is exit 2).
+- Metadata: `--metadata=none|basic|full` (`a`; `x` only accepts `none`) and
+  `--no-metadata` (alias for `none`; on `x` suppresses applying metadata).
 - Encoder parameters (`a`): `--level=1..5`, `--dict=SIZE`, `--block-size=SIZE`,
   `--lmode=0|1`, `--parser-paths`, `--ldmf=on|off`, `--ldmf-min-len`,
   `--ldmf-memory`, `--ldmf-parser`, `--detect=on|off`, `--oh`, `--os`, `--fba`, `--fbb`.
 - Container filters (`a` only, mutually exclusive): `--osrep[=PARAMS]` (embedded MIT OSREP
-  0.0.23, v7/`-m6`; defaults `minlen=512,align=16,block=8M,digest=off`), `--srep[=PARAMS]`
-  (external driver, default `-m3`, parameter allowlist), `--srep-path=PATH` (`a`, `x`,
-  `t`). Raw `.lly` files never carry filters.
+  0.0.23; v7/`-m6` default `minlen=512,align=16,block=8M,digest=off`; v6 modes
+  `mode=m0..m5`/`mx` with `minlen/block/digest/stride/chain/threads/seed/dup`),
+  `--srep[=PARAMS]` (external driver, default `-m3`, parameter allowlist),
+  `--srep-path=PATH` (`a`, `x`, `t`; executable or shared library
+  `libsrep.so`/`.so.*`/`.dylib`/`srep.dll`). Raw `.lly` files never carry filters.
+
+## Library / API (0.4.0)
+
+- Header: `src/c/loly.h` (includes `src/c/loly_dec.h`); contract: `docs/API.md`.
+- Build: `make lib` / `lib-linux-x64` → `build/lib-linux-x64/libloly.a` (static, PIC,
+  decoder+encoder+inspect); `make lib-linux-x64-decoder` → decoder+inspect subset;
+  `make examples` → C and Pascal demos. ABI version 2; no shared-library build yet.
+- Functions: `loly_decode`, `loly_decode_stream`, `loly_inspect`, `loly_inspect_stream`,
+  `loly_encode`, `loly_codec_version`, `loly_codec_capabilities`; Pascal facade
+  `src/fpc/loly_capi.pas`. Streaming entry points read through a callback without
+  loading the whole raw stream (used by the CLI for split volumes); containers, filters
+  and metadata are CLI-layer features, not C API. Raw streams have no checksum; the API
+  validates structure, not arbitrary corruption.
 
 ## Safety rules
 
 - Never overwrite without `-f`; refuse an output equal to any input path or inode; refuse
   duplicate outputs in one run.
 - Raw outputs are written to `.loly-tmp-<pid>-<seq>` in the destination directory, `fsync`,
-  renamed without clobber, directory fsynced.
+  renamed without clobber, directory fsynced. Splits stage all parts in a private
+  `.loly-tmp-<pid>-<seq>` directory, verify unless `--no-verify`, then publish all parts.
 - Containers: extraction/creation uses private staging directories and publishes
   atomically only after every entry stream, original size and SHA-256 verify; safe paths
   reject absolute/`..`/backslash/colon/control/duplicate/case-colliding names; symlinks and
-  special files inside a directory are skipped with warnings and never followed.
-- `--clean-temps` removes only stale loly temporaries (regular files, owned, older than 1 h,
-  dead pid); container staging directories are not yet included.
+  special files inside a directory are skipped with warnings and never followed (v3
+  `full` stores validated relative symlinks).
+- v3 metadata extraction verifies content/hardlinks first, applies directory modes/mtimes
+  deepest-first, falls back to verified hardlink copy, and refuses merge-time symlink
+  traversal; `x --no-metadata` skips applying modes/times/owner/xattrs.
+- `--clean-temps` removes stale loly temporaries and `.loly-tmp-<pid>-<seq>` staging
+  directories (regular files/dirs, owned where supported, older than 1 h, dead pid);
+  Windows checks attributes/reparse points and uses PID liveness only.
 - `--max-output` is enforced by the decoder against declared sizes and emitted bytes (and
   against container declared original size on `x`/`t`).
 
@@ -101,16 +151,26 @@ Errors go to stderr as `ERROR: FILE: message`; a run ends with
 ./build/loly a data.bin                       # data.bin -> data.bin.lly
 ./build/loly x data.bin.lly                   # data.bin.lly -> data.bin
 ./build/loly x -o out.bin archive.lolz        # original stream -> exact output name
-./build/loly a folder                         # folder -> folder.llyc
+./build/loly a folder                         # folder -> folder.llyc (v2)
+./build/loly a --metadata=full folder         # v3: mtime/modes/uid/gid/hardlinks/safe symlinks/xattrs
 ./build/loly x -o restored folder.llyc        # extract container
-./build/loly list --json folder.llyc          # entry list/filter metadata
+./build/loly x --no-metadata -o restored folder.llyc  # extract without applying metadata
+./build/loly a --include='*.log' --exclude='tmp/*' folder  # entry selection
+./build/loly list --json folder.llyc          # entry list/filter/metadata
 ./build/loly t folder.llyc                    # verify all streams/sizes/SHA-256
+./build/loly a --split=64M big.bin            # big.bin.lly.001, .002, ... (no base file)
+./build/loly x big.bin.lly.001 -o big.bin     # auto-read contiguous parts
 ./build/loly a --osrep data.bin               # single-entry .llyc with embedded OSREP
-./build/loly a --osrep=minlen=64,align=1 dir  # OSREP params
+./build/loly a --osrep=minlen=64,align=1 dir  # OSREP v7 params
+./build/loly a --osrep=mode=m3,minlen=8,block=64K,digest=on dir  # OSREP v6 mode
 ./build/loly a --srep='-m3 -l64' --srep-path=./srep dir
+./build/loly a --srep --srep-path=/opt/srep/libsrep.so dir       # shared library
 ./build/loly x --srep-path=./srep dir.llyc    # decoding SREP container needs driver
 ./build/loly a --progress=always -o out.lly file
-./build/loly compat pack -mt1 -d16m in.bin out.lolz   # legacy grammar
+cat in.bin | ./build/loly a --level=1 - -o - > stream.lly  # stdin -> stdout
+./build/loly x - -o - < stream.lly > out.bin              # stdin -> stdout
+./build/loly x - -o extracted < archive.llyc              # container via stdin spool
+./build/loly compat pack -mt1 -d16m in.bin out.lolz       # legacy grammar
 ```
 
 The original positional CLI (`lolz_x64.exe [options] in out`, `cls-lolz_*.exe in out`,
