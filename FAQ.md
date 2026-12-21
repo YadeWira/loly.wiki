@@ -2,18 +2,20 @@
 
 **Is loly a clone of lolz?**
 No. It is an independent, MIT-licensed reconstruction of the **format** and CLI. The
-decoder reproduces every valid v22c4b stream byte-exact; the encoder only needs to produce
-valid streams that decoders (loly and original) accept, with good ratio/speed. Original
-defects are not reproduced; improvements are welcome.
+decoder reproduces every valid v22c4b stream byte-exact; the encoder produces valid
+streams that decoders (loly and original) accept, with good ratio/speed. Original defects
+are not reproduced; improvements are welcome.
 
 **Why FreePascal + C?**
 FreePascal is the safety layer (argument parsing, paths, bounds, atomic I/O, cleanup,
 messages); C holds the speed-critical codec hot paths behind a stable ABI (`src/c/loly_dec.h`).
-No external libraries.
+No external dynamic libraries. OSREP 0.0.23 (MIT) is vendored under `contrib/osrep/` and
+linked in-process; optional SREP is an external driver only.
 
 **Does loly need the original binaries to run?**
 No. The reference binaries are only an oracle during development/testing. They are not
-redistributed in the repository.
+redistributed in the repository. Embedded OSREP is bundled; SREP is not bundled and is
+only needed for `--srep` containers.
 
 **Which lolz versions are supported?**
 Only **v22c4b** (the last public build, 2018-12-30). Original versions are mutually
@@ -25,24 +27,48 @@ No; streams from other lolz versions are cleanly rejected rather than decoded wi
 output (only v22c4b is targeted).
 
 **Is the compression lossless?**
-Yes. Decoding reconstructs the exact bytes; encoder round-trips are verified before
-publication (unless `--no-verify`).
+Yes. Decoding reconstructs the exact bytes; raw encoder round-trips are verified before
+publication (unless `--no-verify`). Container extraction verifies every entry stream,
+original size and SHA-256 before publishing anything.
 
 **Is a `.lolz`/`.lly` file an archive?**
-No: a lolz v22c4b stream carries only compressed bytes. There are no file names,
-permissions, CRC or other metadata. FreeArc/installers store those in their own container
-(`header = 0` for the external compressor). `.lly` (loly default) and `.loly` (alias) are
-naming for the same raw stream format; original `.lolz` files remain supported.
+No: a raw lolz v22c4b stream carries only compressed bytes (no names, permissions, CRC or
+metadata). `.lly` (loly default) and `.loly` (alias) name the same raw format; `.lolz`
+remains accepted. For folders/multiple files, 0.3.0 adds the separate **`.llyc`**
+container (manifest, paths, sizes, SHA-256, optional dedup filter) — see
+[[Container and folders|Container]].
 
 **What extension does loly use? Can it read files with other extensions?**
-`loly a` writes **`.lly`** by default (`.loly` is accepted as an alias/input suffix;
-original `.lolz` streams are always accepted). The extension does **not** control format
-detection: `x`, `t`, `info` and `list` parse any file containing a valid v22c4b stream,
-even with no extension or an arbitrary one. The suffix is used only for the default output
-name on `x` (`.lly`/`.loly`/`.lolz` stripped; other suffixes get `.out`); pass `-o NAME` to
-choose the exact output. loly output stays valid v22c4b and is checked against the original
-decoder on a best-effort basis (not promised forever), while reading original `.lolz`
-streams is permanent.
+`loly a` writes **`.lly`** by default for regular files (`.loly` alias; original `.lolz`
+accepted forever). The extension does **not** control format detection: `x`, `t`, `info`
+and `list` parse raw streams and `.llyc` containers by content magic regardless of file
+name. The suffix only affects default output naming (`x` strips `.lly`/`.loly`/`.lolz`/
+`.llyc`; other suffixes get `.out`); use `-o NAME` for an exact output. loly output stays
+valid v22c4b and original-decoder acceptance is best-effort (not promised forever).
+
+**What are the OSREP/SREP filters? Can SREP streams be decoded without SREP?**
+Inside `.llyc` containers only, `loly a --osrep[=PARAMS]` runs embedded OSREP 0.0.23
+(MIT, `.osr` v7/`-m6`, in-process; full and decoder-only builds decode it without an
+external binary). `loly a --srep[=PARAMS]` uses an external SREP driver (`--srep-path` or
+next to loly/PATH; 3.94+ recommended, 3.93a warns); decoding such containers also needs
+that SREP driver. Raw `.lly` streams never contain filters. OSREP adds overhead and can
+be bigger than raw `.loly` on small/already-compressible data; it is opt-in and meant for
+long-range dedup cases. See [[OSREP and SREP filters|SREP]].
+
+**Does loly have folder support?**
+Yes since 0.3.0: `loly a DIR` creates `DIR.llyc`, `loly x` extracts it to `DIR/`,
+`loly list`/`info`/`t` inspect/verify entries. Relative UTF-8 paths and empty directories
+are preserved; safe-path validation rejects traversal/absolute/duplicate/case-colliding
+names; symlinks/special files are skipped with warnings. Not yet stored: timestamps,
+permissions, ownership, symlinks; no solid/whole-container mode or split volumes yet.
+
+**Does loly show progress?**
+Yes since 0.3.0: `--progress=auto|always|never` (default auto only when stderr is a TTY)
+and `--no-progress`. TTY gets a portable ASCII bar with per-file index, percent, stage/
+pass, processed/total input, output bytes, elapsed, speed, ETA and overall; redirected
+stderr with `always` gets plain periodic lines. Progress goes only to stderr, `-q`
+suppresses it and `--json` stdout stays clean. The container filter step itself has no
+incremental progress yet.
 
 **Does loly fix the crashes/bugs of the original decoder?**
 Yes. Malformed input yields a clean error (exit 1), never a crash, hang, partial output or
@@ -50,40 +76,36 @@ unbounded allocation. `-dt0` type `0x3e` streams, which crash the original decod
 byte-exact in loly. Streams from broken legacy options `-lm1..4`/`-rt1` are rejected cleanly.
 
 **Does loly check integrity?**
-It validates framing, lengths, bounds and structure, but the format has no checksum, so a
-damaged stream can decode to wrong bytes undetected. `loly t` verifies safe decoding only.
+Raw v22c4b has no checksum, so a damaged raw stream can decode to wrong bytes undetected;
+`loly t` verifies safe decoding only. Containers add SHA-256 per original file and a
+manifest SHA-256 (plus OSREP CRC/VHASH when the OSREP digest is enabled) and verify them
+before extraction publishing.
 
-**What about `loly a` (compression)?**
-Implemented and released in **v0.2.0** (`v0.1.0` was decoder-only): `loly a` compresses
-with a real C codec core: literals + LZ (greedy/lazy/optimal DP with exact price model,
-`--level` presets), `cm=0`/`cm=1`, raw fallback, multi-block and `mtt0`/`mtt1` framing, C
-special-model/detection encoding (DXT1/3/5, raw 8/16/24/32, o1 contexts), C ldmf encoder
-(`--ldmf=on|off`, long-distance spans) and real multithreading (`--threads=N`, mtt0
-per-thread streams / mtt1 parallel blocks). Native legacy compatibility (`loly compat`,
-argv0 aliases) is implemented for Linux and Windows builds; Windows CLS transfer
-worker/DLL and small tuning gaps remain. See [[Progress]].
-
-**What is the compression ratio?**
-Current C encoder: 8.51 MB corpus → 1.58 MB (**ratio 0.1855**; 0.1854 with ldmf off; 20/20
-quick cases with the original oracle, ratio 0.7090). Big gains on DXT/raw/structured data
-(`dxt1_32k` 6,015 → 1,458 B, `raw16_32k` 21,145 → 435 B, `gen_raw_64k` 55,519 → 8,233 B);
-text/exe improved with the C optimal parser (text64k 17,777 → 16,550 B); 21 MiB repeat
-1,063,884 B at L3 vs 1,054,527 B original (L1 detect-off 1,054,104 B). With `--threads 4`
-in `mtt0` the quick ratio is 0.7183 (per-stream model resets buy speed). Full 35-case
-benchmark tables are in [[Benchmarks]] / `docs/BENCHMARKS.md`.
+**What about `loly a` (compression) and ratio?**
+Implemented since 0.2.0 and tuned in 0.3.0: literals + LZ (greedy/lazy/optimal DP with
+exact price model, `--level` presets), `cm=0`/`cm=1`, raw fallback, multi-block,
+`mtt0`/`mtt1` framing, C special-model/detection encoding, C ldmf encoder and real
+multithreading. 0.3.0 adds an AUTO model-context candidate, ldmf blob omission/copy-B/run
+descriptors and a better finder: full corpus 8.51 MB → **1,576,802 B** (ratio **0.18524**;
+quick oracle 20/20 ratio **0.70851**), 0 regressions, ~1.2x encode time. 21 MiB repeat at
+L3 ~1.064 MB vs oracle ~1.054 MB (L1 detect-off 1,054,104 B, 423 B below oracle). Full
+35-case v0.2.0 benchmark tables are in [[Benchmarks]] / `docs/BENCHMARKS.md`; 0.3.0
+decoder hot-path speedups ~2.3x–4.4x on large streams (byte-identical).
 
 **Which platforms are supported?**
-v0.2.0 ships six prebuilt binaries built from the same FPC+C sources: Linux x86_64 and
-Windows x86_64 (encode + decode), plus Linux and Windows x86/x86_64 decoder-only. Linux
-is built and tested in CI; Windows x64 and decoder-only binaries are verified under Wine
-10 (no physical Windows VM run in this pass). Release archives and `SHA256SUMS` are on
-the v0.2.0 GitHub release. Details: `docs/PLATFORMS.md` (macOS and Windows CLS worker/DLL
-remain future work).
+v0.3.0 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
+x86_64 (encode + decode), plus Linux and Windows x86/x86_64 decoder-only (they also decode
+containers and embedded OSREP). Linux is built/tested in CI; Windows binaries are verified
+under Wine 10 (selftests 67/67, container/OSREP roundtrips; no physical Windows VM run).
+Archives (`loly-0.3.0-linux.tar.gz`, `loly-0.3.0-windows.zip`) include docs and OSREP
+license; `SHA256SUMS` covers all assets. macOS and the Windows CLS worker/DLL remain future
+work; details in `docs/PLATFORMS.md`.
 
 **How do I report a bug or contribute?**
-Open an issue on GitHub with a minimal reproducer (input/stream, command, version). For
-crashes, include the message and exit code; never attach personal or copyrighted data.
+Open an issue on GitHub with a minimal reproducer (input/stream/container, command,
+version). For crashes include message/exit code; never attach personal or copyrighted data.
 
 **License?**
-MIT, see [`LICENSE`](https://github.com/YadeWira/loly/blob/main/LICENSE). The original
-lolz binaries are the property of their author and are not included.
+MIT for loly code/docs, see [`LICENSE`](https://github.com/YadeWira/loly/blob/main/LICENSE).
+Vendored OSREP is MIT (`contrib/osrep/LICENSE`). Original lolz binaries and SREP are the
+property of their author and are not included.

@@ -1,6 +1,8 @@
 - [[Home]]
 - [[Progress]]
 - [[Using loly|Using-loly]]
+- [[Container and folders|Container]]
+- [[OSREP and SREP filters|SREP]]
 - [[Format]]
 - [[Reverse engineering|Reverse-engineering]]
 - [[Safety and robustness|Safety-and-robustness]]

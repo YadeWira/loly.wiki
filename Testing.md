@@ -1,7 +1,7 @@
 # Testing
 
 Everything can be reproduced without the reference binaries except the oracle-based
-checks (Wine + the original package).
+checks (Wine + the original package) and real external SREP tests.
 
 ## Decoder differential corpus
 
@@ -50,13 +50,28 @@ reports stream size/ratio/overhead/timings in a JSON report. `WARN` marks cases 
 the original decoder fails (e.g. `-dt0` type `0x3e`, known original defect).
 See `docs/encode-testing.md`.
 
-Results on v0.2.0: **20/20** quick PASS with all three decoders (1.66 MB → 1.18 MB,
-ratio 0.7090) and **71/71** full corpus (8.51 MB → 1.58 MB, ratio 0.1855; 0.1854 with
-`--ldmf=off`). `--threads 4` quick: 20/20, ratio 0.7183 (mtt0 per-stream model reset);
-full `--threads 4` 71/71 ratio 0.1957. The encoder differential fuzz tool
-`tests/extra/encode_fuzz.py` passed 167/167 cases (24/24 original oracle, deterministic
-167/167, no leaks/crashes); see `docs/re/encode-fuzz-notes.md`. Native compat smoke:
-`tests/cli/compat_smoke.sh` 277/277; `make check` 137/137; decoder 112/112 on Linux x64 full, Linux x86 decoder-only and Linux x64 decoder-only; Windows x64/decoder-only verified under Wine 10 (full Win64 112/112, decoder-only x86/x64 112/112 each).
+Results on v0.3.0: **20/20** quick PASS with all three decoders (`1,178,345 B`, ratio
+**0.70851**; 0.2.0 was 0.70898) and **71/71** full corpus (`1,576,802 B`, ratio **0.18524**;
+0.2.0 was 0.18547), all cases improved or equal; `--ldmf=off` baseline unchanged (0.1854).
+WP38 extra tuned candidate costs ~1.2x encode time on corpus. The encoder differential
+fuzz tool `tests/extra/encode_fuzz.py` passed 167/167 cases (24/24 original oracle,
+deterministic 167/167, no leaks/crashes). Native compat smoke `tests/cli/compat_smoke.sh`
+277/277; `make check` 206 CLI + 279 container + 285 srep checks (326 with local SREP
+3.93a); decoder 112/112 on Linux x64 full, Linux x86 decoder-only and Linux x64
+decoder-only; Windows binaries under Wine 10 verified with selftests 67/67 and
+container/OSREP roundtrips; WP39 hot-path decode ~2.3x–4.4x faster on large streams,
+ASan/UBSan clean, scalar `-mno-sse2` identical.
+
+## Container / filter suites
+
+- `tests/cli/container_smoke.sh` (279 checks): `.llyc` v1/v2 manifest/trailer parsing,
+  paths (nested/space/UTF-8, `..`/absolute/backslash/colon/empty/duplicate/case), empty
+  dirs, multiple entries, extraction staging, overwrite/force, dry-run/JSON/stats/
+  max-output, malformed/truncated input, content-magic detection, v1 compatibility.
+- `tests/cli/srep_smoke.sh` (285 checks; 326 with `LOLY_TEST_SREP`): embedded OSREP
+  roundtrips/params/determinism, folders/filters, list/info/JSON metadata, malformed
+  containers, raw `.lly` unchanged, committed OSREP/v1 fixtures, fake/missing/cancelled
+  SREP driver and temp cleanup, optional real SREP roundtrips/warning.
 
 Benchmarks and legacy compatibility checks:
 
@@ -66,7 +81,8 @@ tests/cli/compat_smoke.sh                  # 277 checks (native FPC compat + ali
 python3 -I tools/compat/test_compat.py     # 109 checks (Python prototype + CLS mock)
 ```
 
-See [[Benchmarks]], [[Compatibility]] and [[Building]]; release artifacts and platform verification are in `docs/PLATFORMS.md`.
+See [[Benchmarks]], [[Compatibility]], and [[Building]]; release artifacts and platform
+verification are in `docs/PLATFORMS.md`.
 
 ## Fuzz and robustness tools
 
@@ -90,15 +106,15 @@ the DXT5 `dmY=4` cost bug were both found by these tools and fixed.
   refdec and 30/30 original decoder exactness in validation runs.
 - `tools/ref/lolz_refenc_models.py in.bin out.lolz --type 1..7,12..15 --aux N ...` —
   special-model encoder prototype: 109/109 refdec and 33/33 original-oracle cases exact.
-- `tools/ref/lolz_refenc_opt.py` — optimal/lazy parser prototype (price model, `--parser-paths`,
-  `--oh/--os`, `--fba/--fbb`): 28/28 fixtures + 40/40 bench + 19/19 oracle exact.
+- `tools/ref/lolz_refenc_opt.py` — optimal/lazy parser prototype: 28/28 fixtures +
+  40/40 bench + 19/19 oracle exact.
 - `tools/ref/lolz_refenc_ldmf.py` — ldmf encoder prototype: 12/12 streams on refdec and
   original oracle (24/24); 21 MiB repeat 1,054,104 B vs original 1,054,527 B.
 
 ## CLI and tables
 
 ```sh
-make check                                  # 137 CLI smoke checks
+make check                                  # 206 CLI + 279 container + 285 srep checks
 python3 -I tools/tables/verify.py           # regenerate tables and validate checksums/compile
-./build/loly selftest                       # 42 checks
+./build/loly selftest                       # 67 checks
 ```

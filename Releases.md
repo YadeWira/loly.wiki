@@ -5,8 +5,38 @@ tag.
 
 | version | date | highlights |
 |---|---|---|
+| [v0.3.0](https://github.com/YadeWira/loly/releases/tag/v0.3.0) | 2026-12-21 | **Folders, filters, progress and tuning.** Live progress bars/details (`--progress=auto|always|never`, `--no-progress`); folder/multi-file `.llyc` containers (v2, v1 compatible; paths/empty dirs/SHA-256/safe paths/atomic staging); optional dedup filters inside containers — embedded MIT OSREP 0.0.23 (`--osrep`, v7/`-m6`, full + decoder-only) and external SREP driver (`--srep`, `--srep-path`); encoder ratio/ldmf improvements (71/71 full ratio 0.18524, quick 0.70851); decoder hot-path speedups (~2.3x–4.4x large streams, byte-identical). Six binaries, archives with OSREP license/docs, `SHA256SUMS`; 206 CLI / 279 container / 285 (326 with SREP) srep / 277 compat / 112 decoder checks, selftest 67. |
 | [v0.2.0](https://github.com/YadeWira/loly/releases/tag/v0.2.0) | 2026-12-21 | **Encoder + cross-platform binaries.** C encoder (`loly a`, levels 1..5, optimal parser, DXT/raw/o1 detection models, ldmf, `--threads` multithreading), native legacy compat layer (`loly compat`, aliases, `CLS.ini`/`arc.ini`), safe modern CLI (`--stats`/`--json`, atomic writes), output default **`.lly`** (`.loly` alias; `.lolz` still accepted). Six prebuilt binaries: Linux/Windows x86_64 full (encode+decode), Linux/Windows x86 and x86_64 decoder-only; archives + `SHA256SUMS`. Verified: 112/112 core + 17/17 large fixtures, decoder fuzz/mutations, 20/20 quick encoder oracle (ratio 0.7090), 71/71 full encoder (ratio 0.1855), 277/277 compat, 245/245 benchmark streams exact / 49/49 original-decoder acceptance. |
 | [v0.1.0](https://github.com/YadeWira/loly/releases/tag/v0.1.0) | 2026-12-20 | **Decoder milestone.** Complete lolz v22c4b decoder in FPC+C behind `loly_encode`-ready ABI: `loly x`/`t`/`info`/`list`; format header/framing, adaptive rANS, LZ core, DXT/raw/o1 special models, ldmf; safe CLI with atomic writes, `--max-output`, JSON/stats; CI green; 112/112 core + 17/17 large fixtures, 100/100 differential fuzz, ASan/UBSan clean. Compression not implemented in this release. |
+
+## 0.3.0 development history (published as v0.3.0)
+
+- **WP36 live progress**: C/FPC progress ABI version 2 (appended `total_input`,
+  `processed_input`, `pass`, `pass_count`); real encoder/decoder counters and worker
+  aggregation; `--progress=auto|always|never`, `--no-progress`; stderr-only TTY ASCII bar
+  and redirected plain lines for `a`/`x`/`t`/`bench`; JSON stdout clean; tests 206 CLI.
+- **WP37 folders/container**: `.llyc` magic `LOLYCTN\x1a`, per-entry independent v22c4b
+  streams, manifest (relative UTF-8 paths, original sizes, SHA-256 per file, manifest
+  SHA-256, options), empty dirs, safe-path validation, symlink/special-file skip warnings,
+  atomic staging extraction, merge/`-f`, dry-run/JSON/stats/max-output/threads; v1
+  containers remain readable; 279 container checks; Windows/Wine roundtrip exact.
+- **WP40 srep/OSREP pipeline**: container v2 filter metadata (`none`/`osrep`/`srep` with
+  params/version); embedded OSREP 0.0.23 MIT vendored in `contrib/osrep/` (`-m6`/v7,
+  in-process, full + decoder-only target objects); `--osrep[=PARAMS]`; external SREP
+  driver (`--srep[=PARAMS]`, `--srep-path`, discovery/allowlist/3.94+ warning/temp
+  isolation/cancel/cleanup/size caps); raw `.lly`/`.loly`/`.lolz` unchanged; 285 srep
+  checks (326 with local 3.93a), filters in decoder-only builds.
+- **WP38 encoder tuning**: AUTO model-context candidate (strictly-smaller-only), ldmf
+  bit/blob omission when no spans, copy-B/run descriptor selection, content-defined grid
+  + backward-extension finder; quick 20/20 0.70851, full 71/71 0.18524, 0 regressions,
+  deterministic/oracle exact; ~1.2x encode time.
+- **WP39 decoder performance**: inline rANS primitives/fast renorm, guarded SSE2 threshold
+  comparison with scalar `-mno-sse2` fallback, ring accessors/bulk copies/fills,
+  length/distance tables; 112/112 fixtures, ASan/UBSan clean, large-stream decode
+  ~2.3x–4.4x faster, byte-identical.
+- Release 0.3.0: version strings 0.3.0, NEWS/README/wikis/docs, release staging archives
+  include docs/CONTAINER.md, docs/SREP.md, licenses/OSREP-*; six binaries + SHA256SUMS;
+  Windows/Linux decoder-only selftests 67; CI update remains future.
 
 ## 0.2.0 development history (published as v0.2.0)
 

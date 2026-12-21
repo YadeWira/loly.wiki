@@ -12,6 +12,11 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
   cases; 49/49 benchmark acceptance). This output compatibility is **best-effort** within
   v22c4b, not promised forever; loly's own default extension is `.lly` (`.loly` alias)
   while `.lolz` inputs remain supported permanently (Wira, 2026-12-21).
+- **Containers/filters (`.llyc`, 0.3.0)** are loly's own container/layer; original lolz
+  reads only the raw v22c4b streams inside, not `.llyc` containers. Filters (`osrep`/
+  `srep`) live only in container entries; raw `.lly`/`.loly`/`.lolz` streams stay pure
+  v22c4b. Embedded OSREP 0.0.23 is vendored MIT (`contrib/osrep/`); SREP is proprietary,
+  not bundled, and decoding a SREP-filtered container needs the external SREP driver.
 - Other lolz versions are **not** supported (the format changed between versions); their
   streams are rejected cleanly. Only v22c4b is in scope; older versions are not planned.
 
@@ -39,13 +44,14 @@ tables.
   with spaces/`--`, overwrite, CLS.ini discovery/floors/caps/overrides, symlink aliases,
   simulated FreeArc invocation, optional Wine oracle); native `--print-json` matches the
   Python prototype field-for-field on 47 cases; `tools/compat/test_compat.py` 109/109 and
-  CLS mock 51 checks remain as reference. Existing modern CLI tests (137) and decoder
-  fixtures (112) still pass.
-- **Limits**: Windows builds exist (x64 full and x86/x64 decoder-only) and alias/CLS.ini
-  behavior is verified under Wine 10; the Windows CLS transfer worker/DLL is still future
-  work; model pins without C options (`-pc/-cm/-dm/-gm/...`) are accepted/ignored;
-  CLS runtime-only keys are parsed/reported but not mapped in file mode; stream bytes can
-  differ from the original (format compatibility is verified).
+  CLS mock 51 checks remain as reference. 0.3.0 suites: CLI smoke 206, container 279,
+  srep 285 (326 with local SREP 3.93a), decoder 112/112, selftest 67.
+- **Limits**: Windows builds exist (x64 full and x86/x64 decoder-only), verified under
+  Wine 10 (selftests 67, container/OSREP roundtrips); the Windows CLS transfer worker/DLL
+  and a real Windows VM/real SREP test remain future work; model pins without C options
+  (`-pc/-cm/-dm/-gm/...`) are accepted/ignored; CLS runtime-only keys are parsed/reported
+  but not mapped in file mode; stream bytes can differ from the original (format
+  compatibility is verified).
 
 ## CLS transfer mode
 

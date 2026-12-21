@@ -6,8 +6,10 @@ counts and reports `LOLY_ERR_FILE` with a message instead of trusting the stream
 
 ## Design rules
 
-- **No checksum in the format**: lolz streams have no CRC/hash. The decoder validates
-  lengths, bounds, framing and internal consistency; it cannot authenticate data.
+- **No checksum in raw streams**: lolz streams have no CRC/hash. The decoder validates
+  lengths, bounds, framing and internal consistency; it cannot authenticate raw data.
+  `.llyc` containers (0.3.0) add manifest SHA-256 + per-original-file SHA-256 and verify
+  them before extraction publication; OSREP filters also have CRC/VHASH internally.
 - **Never write on failure**: decoded output is written to a temporary file in the
   destination directory, `fsync`ed (unless `--no-sync`) and published with
   `renameat2(RENAME_NOREPLACE)` or `link+unlink` (no clobber without `-f`).
@@ -26,6 +28,22 @@ counts and reports `LOLY_ERR_FILE` with a message instead of trusting the stream
   -Wstrict-prototypes -Wmissing-prototypes`; no mutable global state; decodes are
   reentrant/thread-independent.
 
+## Containers and filters (0.3.0)
+
+- `.llyc` parsing bounds-checks magic/version, manifest/trailer sizes, entry counts,
+  offsets/ranges (no overlaps/out-of-range), SHA-256 fields, filter metadata lengths/
+  control chars, and rejects malformed/truncated inputs cleanly.
+- Path validation rejects absolute paths, `..`, backslash/colon, control/NUL, empty
+  components, duplicate/case-colliding names and file/dir ancestor conflicts; symlinks
+  and special files are not followed/stored. Extraction stages into a private temp dir
+  and atomically publishes only after every entry stream, original size and SHA-256
+  verify. SREP child runs use private temp dirs (`in.dat`/`out.dat`), no shell, stderr
+  capture/size caps, signal cancellation/cleanup; OSREP runs in-process with bounded
+  output sizes (`OsrepM6Bound`). `SIGKILL` can leave `.loly-srep-*`/staging temp dirs for
+  manual cleanup.
+- `--clean-temps` covers stale temp files, not stale container staging directories yet;
+  filters apply only inside containers (never raw streams).
+
 ## Verification
 
 | check | result |
@@ -37,6 +55,9 @@ counts and reports `LOLY_ERR_FILE` with a message instead of trusting the stream
 | Mutation fuzz (`tests/extra/run_mutation_fuzz.py`, 2,589 mutations) | 0 violations: clean nonzero exits, no timeouts/signals/tracebacks, no partial or unbounded output |
 | ASan + UBSan + LeakSanitizer on 112 core fixtures | clean (decoder phase, WP13) |
 | ABI contract test (input kinds, sink errors, test-only, max_output, progress/cancel, threads) | pass |
+| 0.3.0 CLI / container / srep suites | 206 / 279 / 285 checks (326 with local SREP), selftest 67 |
+| 0.3.0 container malformed/safe-path tests + OSREP/SREP error/cancel/temp cleanup | pass (see `tests/cli/container_smoke.sh`, `srep_smoke.sh`) |
+| 0.3.0 decoder optimized paths (112 fixtures, ASan/UBSan, SSE2 + scalar fallback) | pass, byte-identical |
 
 Note: stricter header validation rejects some header mutations that the Python reference
 decoder tolerated (reserved bits/bytes, invalid parameters, zero dictionary). This is

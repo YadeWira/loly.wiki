@@ -13,9 +13,11 @@ python3 -I tools/bench/compare_lolz.py --corpus fixtures --levels 1,3,5 --oracle
 
 ## Current results (refreshed 2026-12-21, Wave 11)
 
-Snapshot: `build/loly` during Wave 11 at commit `d3d19d8`; the codec core is identical to
-the v0.2.0 release (after that only version strings, output `.lly` naming and help text
-changed). Host: Xeon E5-2697A v4, 64 logical CPUs, 157 GiB RAM, Linux
+Snapshot: `build/loly` during Wave 11 at commit `d3d19d8`; the detailed campaign below is
+the v0.2.0 baseline. In 0.3.0, WP38 encoder tuning improves the encoder harness corpora
+(quick 0.70898 → 0.70851, full 0.18547 → 0.18524, 0 regressions, ~1.2x encode time) and
+WP39 decoder hot paths speed up large-stream decode ~2.3x–4.4x with identical output; the
+35-case benchmark tables here were not re-run for 0.3.0 yet. Host: Xeon E5-2697A v4, 64 logical CPUs, 157 GiB RAM, Linux
 6.12; load ~16–18; Wine 10.0. Corpus: 35 cases (28 committed fixture inputs + 7 generated
 1–4 MiB), 14,315,909 B. All 245 loly encodes/decodes were byte-exact; 32/32 original
 streams decoded by both; **49/49 original-decoder acceptance checks** passed (7 cases × 7
@@ -61,5 +63,5 @@ L3 wins/ties/loses 7/1/5 per case (ldmf-off 8/0/5). Biggest wins: `structured_64
 
 - Small synthetic corpus and shared-host load; Wine startup dominates oracle decode
   timings; timing runs use `--no-verify --no-sync`; decode is single-threaded.
-- The v0.2.0 Linux/Windows builds use the same codec; only paths/help/naming differ. See
-  `docs/BENCHMARKS.md` for the full per-file table and reproduction commands.
+- Re-run the suite on 0.3.0 for updated ratio/speed numbers; see `docs/BENCHMARKS.md`
+  for the full per-file table and reproduction commands.
