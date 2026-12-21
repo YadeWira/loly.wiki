@@ -15,7 +15,8 @@ reverse engineering and verification.
 | part | progress |
 |---|---:|
 | **Decoding** (lolz v22c4b streams) | **100 %** |
-| Encoding | in progress |
+| Encoding (lolz v22c4b core) | **100 %** (0.2.0) |
+| Release binaries (x64 Linux/Windows; x86 decoder) | in progress |
 
 Decoding is complete and verified byte-exact against the original decoder: settings header,
 `mtt0`/`mtt1` framing, adaptive rANS, LZ token grammar (`cm=0`/`cm=1`), detection/special

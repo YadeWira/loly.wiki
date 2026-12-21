@@ -2,37 +2,42 @@
 
 Reproducible comparison of loly against the original lolz v22c4b binaries
 (`lolz_x64.exe` under Wine as encoder oracle; `cls-lolz_x64.exe` as original decoder).
-The full methodology, machine info, per-file tables, commands and caveats are in
+Full methodology, environment, per-file tables, commands and caveats are in
 [`docs/BENCHMARKS.md`](https://github.com/YadeWira/loly/blob/main/docs/BENCHMARKS.md);
-the scripts are in [`tools/bench/`](https://github.com/YadeWira/loly/blob/main/tools/bench).
-
-Run:
+scripts are in [`tools/bench/`](https://github.com/YadeWira/loly/blob/main/tools/bench).
 
 ```sh
 python3 -I tools/bench/compare_lolz.py --corpus fixtures --levels 1,3,5 --no-oracle
 python3 -I tools/bench/compare_lolz.py --corpus fixtures --levels 1,3,5 --oracle   # slow: Wine
 ```
 
-## Current results (2026-12-21)
+## Current results (refreshed 2026-12-21, Wave 11)
 
-Corpus: 35 cases — 28 committed fixture inputs + 7 generated inputs (1–4 MiB text,
-mixed, zero, repeat, random) — 14.3 MB total. Four loly variants (`--level 1/3/5`,
-level 3 `--detect=off`) and 5 original packer variants on a curated 13-case subset
-(30 oracle packs). All 140 loly encodes/decodes were byte-exact; the original decoder
-accepted 28/28 checked loly streams (7 cases × 4 variants); 32/32 original streams
-decoded byte-exact by both decoders.
+Snapshot: `build/loly` at commit `d3d19d8` (codec identical to 0.2.0; only version strings
+bumped), sha256 `97cea8f5…`. Host: Xeon E5-2697A v4, 64 logical CPUs, 157 GiB RAM, Linux
+6.12; load ~16–18; Wine 10.0. Corpus: 35 cases (28 committed fixture inputs + 7 generated
+1–4 MiB), 14,315,909 B. All 245 loly encodes/decodes were byte-exact; 32/32 original
+streams decoded by both; **49/49 original-decoder acceptance checks** passed (7 cases × 7
+variants).
 
 ### Aggregate size (35 cases)
 
-| encoder | stream bytes | ratio |
-|---|---:|---:|
-| loly `--level 1` | — | 25.62 % |
-| loly `--level 3` | — | 24.69 % |
-| loly `--level 5` | — | 24.14 % |
-| loly `--level 3 --detect=off` | — | 25.43 % |
+| encoder | stream bytes | ratio | encode | decode |
+|---|---:|---:|---:|---:|
+| loly `--level 1` (`--threads 1`) | 3,667,390 | 25.618 % | 3.20 s | 1.32 s |
+| loly `--level 3` (`--threads 1`) | 3,534,681 | 24.691 % | 23.66 s | 1.41 s |
+| loly `--level 5` (`--threads 1`) | 3,456,249 | 24.143 % | 85.83 s | 1.42 s |
+| loly L3 `--detect=off` | 3,640,124 | 25.427 % | 20.29 s | — |
+| loly L3 `--ldmf=off` | 3,534,278 | 24.688 % | — | — |
+| loly L3 `--threads 4` (mtt0) | 3,577,580 | 24.990 % | 8.05 s | 2.06 s |
+| loly L3 `--lmode=1 --threads 4` (mtt1) | 3,534,270 | 24.688 % | 24.55 s | — |
 
-L5 is 5.76 % smaller than L1 and 2.22 % smaller than L3; disabling detection costs
-+2.98 % bytes.
+Turning detection off costs +2.98 % bytes; ldmf blobs add 12 B/stream on this small corpus
+(inputs ≤4 MiB do not exceed the 16 MiB dict, so no long matches). `--threads 4` mtt0 is
+2.94× faster to encode (3.3–3.6× on 4 MiB text/mixed at +0.4–1.0 % size; tiny files pay
+model-reset penalties). Default mtt1 block resolution yields one block on this corpus
+(no parallel gain); with `--block-size=2M`, 4 MiB inputs give 1.49–1.92× speedup with
+identical t1/t4 bytes.
 
 ### Paired vs original (13 cases, original `-mt1 -d16m`)
 
@@ -42,31 +47,18 @@ L5 is 5.76 % smaller than L1 and 2.22 % smaller than L3; disabling detection cos
 | `--level 3` | +4.51 % |
 | `--level 5` | +2.69 % |
 | `--level 3 --detect=off` | +7.82 % |
+| `--level 3 --lmode=1` | +4.50 % |
+| `--level 3 --threads 4` | +6.06 % |
 
-Per-case L3/L5 is smaller/equal/larger 7/1/5. Biggest wins: `fix_structured_64k` −36.8 %,
-`fix_raw32_64k` −32.9 %. Biggest losses: `gen_text_1m` (+11.3 % L3, +5.5 % L5),
-`fix_dxt1_32k` (+10.3 %), `gen_mixed_1m` (+4.9 %).
-
-### Speed
-
-- Encode totals (35 cases): L1 9.06 s, L3 55.88 s, L5 182.00 s, detect-off 49.98 s.
-  On the 13-case subset: L1 4.32 s, L3 29.43 s, L5 84.28 s (whole 35-case L5 is slower
-  than the original packer's 94.63 s for the subset; the original timing includes Wine
-  startup).
-- Decode: loly mean 69–82 ms across the 35 cases (4 MiB mixed ~0.51 s), versus original
-  oracle under Wine mean ~4.39 s (mostly Wine overhead). Pure native comparison is not
-  possible on this host.
+L3 wins/ties/loses 7/1/5 per case (ldmf-off 8/0/5). Biggest wins: `structured_64k` −36.8 %,
+`raw32_64k` −32.9 %; losses: `text_1m` (+11.3 % L3, +5.5 % L5), `dxt1_32k` (+10.3 %),
+`mixed_1m` (+4.9 %). On a 21 MiB repeat at dict 16M the C ldmf encoder reaches
+1,063,884 B at L3 (L1 detect-off 1,054,104 B, 423 B below the original oracle's
+1,054,527 B) vs 2,112,371 B with ldmf off.
 
 ### Caveats
 
-- The benchmark snapshot predates Wave 10 multithreading; current `main` adds
-  `--threads=N` (mtt0 per-thread streams, mtt1 parallel blocks). Quick `--threads 4`:
-  ratio 0.7183 (mtt0 model-reset tradeoff); full `--threads 4`: 0.1957. Re-measure at the
-  encoder release.
-- Small/synthetic corpus and shared-host load; Wine startup dominates oracle timings;
-  timing runs use `--no-verify --no-sync`.
-- `ldmf` is on in presets 3–5 in the benchmark snapshot; blob overhead on tiny inputs can
-  exceed savings (full corpus ~+790 B with ldmf on vs off); on large repeats it wins
-  big (21 MiB repeat: 1.06 MB at L3 vs 2.11 MB ldmf off).
-- Later releases with multithreading and extra tuning will need re-measurement; update
-  this page at each release.
+- Small synthetic corpus and shared-host load; Wine startup dominates oracle decode
+  timings; timing runs use `--no-verify --no-sync`; decode is single-threaded.
+- Re-measure with the final platform binaries at release; see `docs/BENCHMARKS.md` for
+  the full per-file table and reproduction commands.

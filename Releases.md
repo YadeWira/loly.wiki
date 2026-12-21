@@ -69,8 +69,15 @@ tag.
   `mtt1` parallel independent blocks; auto = min(CPUs,16,len/2MiB); deterministic;
   progress/cancel; ASan/UBSan/TSan clean). Quick oracle 20/20 ratio 0.7090, full 71/71
   0.1855; `--threads 4` quick 0.7183 (mtt0 model-reset tradeoff), full 0.1957.
-- Next: Windows CLS worker/DLL, remaining tuning gaps, final benchmarks/audit and the
-  encoder release (0.2.0).
+- **Wave 11 audit/benchmarks (pre-0.2.0)**: final audit `docs/re/final-audit-0.2.0.md`
+  (all suites pass; metadata/hygiene blockers fixed: version 0.2.0, NEWS, wrapper
+  unignore); refreshed 35-case benchmarks (`docs/BENCHMARKS.md`, 245/245 loly streams
+  exact, 49/49 original-decoder acceptance); `--threads=0` accepted as auto.
+- **Next (0.2.0 release)**: cross-platform binaries following lolz philosophy —
+  x64 full binary for Linux/Windows and x86 decoder-only binaries for Linux/Windows
+  (Wave 12: Windows x64 port + i386 toolchain), then tag/release with `SHA256SUMS`.
+- After 0.2.0: Windows CLS transfer worker/DLL, minor tuning gaps, optional older lolz
+  versions.
 
 See [`NEWS`](https://github.com/YadeWira/loly/blob/main/NEWS) for release notes and
 [[Progress]] for the current state.
