@@ -9,5 +9,6 @@
 - [[Testing]]
 - [[Benchmarks]]
 - [[Compatibility]]
+- [[Roadmap]]
 - [[Releases]]
 - [[FAQ]]

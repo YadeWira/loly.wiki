@@ -62,6 +62,7 @@ tests/run_diff.sh -- tests/decoders/loly.sh   # differential fixtures
 - [[Testing]] — fixture corpus, differential harness, encoder harness, fuzz tools.
 - [[Benchmarks]] — loly vs original lolz (ratio, speed), current numbers.
 - [[Compatibility]] — legacy CLI, `CLS.ini`/FreeArc and CLS protocol status.
+- [[Roadmap]] — future ideas after 0.2.0 (split/container, tuning, CLS, extensions).
 - [[Releases]] — versions and changes.
 - [[FAQ]] — common questions.
 
