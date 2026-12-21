@@ -146,6 +146,6 @@ python3 -I tools/tables/verify.py           # regenerate tables and validate che
 Windows verification details: Wine 10 selftests 91/91 for `windows-x64/loly.exe`,
 `windows-x64-decoder/loly.exe` and `windows-x86/loly.exe`; v3 `basic`/`full` and split
 roundtrips verified; real SREP 3.95 Windows under Wine verified separately in WP43; real
-SREP 3.96 Linux 541 checks; real `libsrep` runtime unverified; macOS CI unverified locally.
+SREP 3.96 Linux 541 checks; real `libsrep` runtime unverified; macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback).
 Static/reproducible builds verified in WP47 (`make check_repro` and
 `tools/release/check_repro.sh --all --release` PASS for all 9 target pairs and packaging).

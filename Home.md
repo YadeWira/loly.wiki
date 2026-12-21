@@ -24,7 +24,7 @@ reverse engineering and verification. SREP (proprietary) is also not bundled.
 | Encoding (lolz v22c4b core) | **100 %** (0.3.0 ratio/ldmf improvements; codec unchanged in 0.4.0) |
 | Release binaries (Linux/Windows x64 full; x86+x64 decoder-only; release ships 6 binaries; source adds 3 static Linux targets) | **100 %** |
 | CLI extras (0.3.0 + 0.4.0): progress, `.llyc` v1–v3 containers, OSREP/SREP filters, split volumes, stdin/stdout streams, metadata, API | **done** (v3 metadata/split/streams/API; no solid mode, single-threaded decoder) |
-| Reproducible/static builds + CI (5 jobs) | **done** (macOS runner best-effort) |
+| Reproducible/static builds + CI (5 jobs) | **done** (macOS CI passed on main `7d1fef3`) |
 
 Decoding is complete and verified byte-exact against the original decoder: settings header,
 `mtt0`/`mtt1` framing, adaptive rANS, LZ token grammar (`cm=0`/`cm=1`), detection/special
@@ -83,7 +83,7 @@ in 0.4.0. Native legacy compatibility (`loly compat`, aliases, `CLS.ini`/`arc.in
   flags/FPC `-Xs`/zero PE timestamps, deterministic archives/`SHA256SUMS`;
   `static-linux-x64`, `static-linux-x64-decoder`, `static-linux-x86`, `check_static`;
   `make check_repro` / `check_repro.sh` (9 target pairs + `--release`); CI 5 jobs (Linux
-  x64, Windows x64, Linux/Windows x86 decoder, repro-static, macOS best-effort); Windows
+  x64, Windows x64, Linux/Windows x86 decoder, repro-static, macOS); Windows
   imports only system DLLs.
 - **Benchmarks (WP42):** refreshed 35-case campaign (`docs/BENCHMARKS.md`: 245/245 exact,
   32/32 original decode, 49/49 acceptance; aggregate L3 24.685%, L5 24.138%, L1 25.618%;

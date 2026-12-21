@@ -61,14 +61,14 @@ tag.
   `zip -X -D`, fixed SHA256SUMS order); `static-linux-x64`, `static-linux-x64-decoder`,
   `static-linux-x86`, `check_static`; `make check_repro` / `check_repro.sh` (9 target
   pairs + `--release` packaging); CI jobs Linux x64, Windows x64, Linux/Windows x86
-  decoder, repro-static, macOS (best-effort/unverified locally); Windows imports only
+  decoder, repro-static, macOS (macOS passed on main `7d1fef3`); Windows imports only
   system DLLs.
 - **WP48 release docs / merged-main verification**: 503 CLI, 828 container (Linux+Wine+
   decoder-only; ~800 Linux-only), 521 srep (516 without decoder-only; real SREP skipped
   in merge suite), 19 API, 277 compat, 112/112 decoder, selftest 91; six targets + three
   static Linux targets built; Wine 10 selftests 91/91 and v3 full/split roundtrips;
   real SREP 3.95/3.96 separately verified in WP43; static/repro verified in WP47;
-  macOS CI unverified locally.
+  macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback).
 
 ## 0.3.0 development history (published as v0.3.0)
 

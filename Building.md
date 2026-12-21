@@ -108,7 +108,7 @@ The reference binaries are never committed to the repo.
   + `check_static`), `windows-x64` (build + PE timestamp/DLL whitelist + optional Wine
   selftest), `linux-windows-x86-decoder` (i386 toolchain, Linux/Win32 builds + Wine
   selftest), `repro-static` (`make check_repro` + `make check_static`), `macos` (Homebrew
-  FPC/GCC + host `selftest`, best-effort and unverified locally).
+  FPC/GCC + host `selftest`; CI passed on main `7d1fef3` with pure-Pascal OSREP fallback).
 - 0.4.0 verification: six normal targets + three static Linux targets built; Wine 10
   selftests **91/91** on all three Windows binaries and v3 `basic`/`full` + split-container
   roundtrips; `make check_repro` / `check_repro.sh --all --release` PASS on all 9 target
@@ -116,7 +116,8 @@ The reference binaries are never committed to the repo.
   (WP43); real `libsrep.so`/`srep.dll` runtime remains unverified.
 - Full matrix, toolchain script, OS-layer details, historical verification sections and
   known limitations: [`docs/PLATFORMS.md`](https://github.com/YadeWira/loly/blob/main/docs/PLATFORMS.md).
-  Windows is verified under Wine 10 on Linux, not in a physical Windows VM; macOS CI is
-  best-effort; the Windows CLS transfer worker/DLL remains future work. Static glibc emits
+  Windows is verified under Wine 10 on Linux, not in a physical Windows VM; macOS CI passed
+  on main `7d1fef3` (Homebrew FPC/GCC, pure-Pascal OSREP fallback; Darwin metadata stores
+  mtime seconds only); the Windows CLS transfer worker/DLL remains future work. Static glibc emits
   the known `cthreads` `dlopen`/NSS warning; optional shared-library SREP loading is not
   guaranteed in static binaries.

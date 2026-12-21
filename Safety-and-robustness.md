@@ -97,6 +97,6 @@ intentional and not a compatibility issue for valid streams.
   their own SHA-256 digests but are not signed/authenticated.
 - Windows behavior is verified under Wine 10, not a native Windows VM; real
   `libsrep.so`/`srep.dll` runtime is unverified; SREP library calls are not interruptible
-  mid-call; macOS CI is best-effort/unverified locally.
+  mid-call; macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback; Darwin metadata stores mtime seconds).
 - Fuzz coverage is extensive but not a proof; report crashes with a reproducer.
 - The reference binaries are not sandboxed by `loly`; they are only used by developers.

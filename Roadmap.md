@@ -8,8 +8,7 @@ discarded / not planned.
 ## Priority order (easiest first, hardest last)
 
 1. **Verification follow-ups (small):** runtime-test real `libsrep.so`/`srep.dll`, filter
-   benchmark on larger/real corpora, real Windows 10/7/x86 VM test runs, a first macOS CI
-   run.
+   benchmark on larger/real corpora, real Windows 10/7/x86 VM test runs.
 2. **Medium-hard (codec tuning):** encoder class 0/extra literal models/exposed
    model-context knobs, special-model price-optimal selection, detector segmentation/
    width tuning, further ldmf/level presets; decoder memory/cache tuning and extra
@@ -63,8 +62,7 @@ discarded / not planned.
   C/FPC flags and zero PE timestamps, deterministic archives/`SHA256SUMS`;
   `static-linux-x64`, `static-linux-x64-decoder`, `static-linux-x86`, `check_static`;
   `make check_repro` / `check_repro.sh` (all 9 target pairs + `--release` packaging); CI 5
-  jobs (Linux x64, Windows x64, Linux/Windows x86 decoder, repro-static, macOS best-effort/
-  unverified locally); Windows binaries import only system DLLs.
+  jobs (Linux x64, Windows x64, Linux/Windows x86 decoder, repro-static, macOS raised on CI); Windows binaries import only system DLLs.
 - **Release docs/verification (WP48):** 503 CLI, 828 container (Linux+Wine+decoder-only;
   ~800 Linux-only), 521 srep (516 without decoder-only; real SREP skipped in merge suite),
   19 API, 277 compat, 112/112 decoder, selftest 91; six normal + three static Linux targets
@@ -97,7 +95,7 @@ discarded / not planned.
 ## After 0.4.0
 
 - **Verification follow-ups**: real `libsrep.so`/`srep.dll` runtime test, filter benchmark
-  on larger real corpora, real Windows 10/7/x86 VM matrix, macOS CI first run.
+  on larger real corpora, real Windows 10/7/x86 VM matrix.
 - **Container features**: optional solid/whole-container dedup mode (currently per-entry
   independent streams only); metadata beyond v3 (ACLs, special files, absolute/escaping
   symlink policy); mixed-filter entries if useful; size/age/content-based selection.
