@@ -37,6 +37,14 @@ Only lolz **v22c4b** is in scope.
     decided; `.lly`/`.loly`/`.lolz` stay reserved for raw streams — manifest/hashes/safe
     extraction; per-entry streams first, optional solid mode later); basis for folder
     support;
+  - **optional srep/OSREP dedup pipeline (design agreed with Wira, 2026-12-21; WP40)**:
+    opt-in pipeline/container layer with filter `none`/`osrep`/`srep`, method/params/version;
+    compress = dedup -> lolz v22c4b, decompress = inverse; `t`/`info`/`list` show filter;
+    atomic/temp-clean/cancel/deterministic; raw `.lly`/`.loly`/`.lolz` unchanged pure
+    v22c4b. OSREP (MIT) embedded in-process (v6/v7, `-m6` default, self-contained decode);
+    SREP (proprietary) optional external driver `srep64`/`srep.exe` or `libsrep` 3.97+
+    (require 3.94+, clear fallback when absent, decode uses same driver); start per-entry,
+    solid later; benchmark vs `ldmf`. Reading ytool `.ytp` is separate scope;
   - stdin/stdout streaming and a documented public library/API.
 - **Encoder tuning**: class 0 (rep len-1) and class 11 (rolz), extra literal models,
   model-context knobs (`-bc/-bm/-bl*`), special-model DP prices, finer detector

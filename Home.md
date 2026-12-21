@@ -78,7 +78,7 @@ tools/release/make_release.sh                 # build/stage release artifacts in
 - [[Testing]] — fixture corpus, differential harness, encoder harness, fuzz tools.
 - [[Benchmarks]] — loly vs original lolz (ratio, speed), current numbers.
 - [[Compatibility]] — legacy CLI, `CLS.ini`/FreeArc and CLS protocol status.
-- [[Roadmap]] — future ideas after 0.2.0 (folder/directory support, split/container, tuning, CLS, extensions).
+- [[Roadmap]] — future ideas after 0.2.0 (folder/directory support, srep/OSREP pipeline, split/container, tuning, CLS, extensions).
 - [[Releases]] — versions and changes.
 - [[FAQ]] — common questions.
 
