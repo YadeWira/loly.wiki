@@ -83,7 +83,7 @@ tests/run_diff.sh --all --filter big_ -- tests/decoders/loly.sh   # 17 large fix
 tests/encode/run_encode_diff.sh --quick            # 20 encode cases; needs Wine + reference binaries
 python3 -I tools/ref/lolz_refdec.py in.lolz out.bin # reference decoder
 python3 -I tools/ref/lolz_refenc.py in.bin out.lolz # reference encoder prototype
-./build/loly selftest                              # 91 checks
+./build/loly selftest                              # 92 checks
 ```
 
 Container smoke counts: 828 on merged main with Linux+Wine+decoder-only (~800 Linux-only

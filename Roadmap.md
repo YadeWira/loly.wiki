@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas and work items for **after 0.5.1**; not a compatibility promise. Full list and
+Ideas and work items for **after 0.5.2**; not a compatibility promise. Full list and
 details in [`docs/ROADMAP.md`](https://github.com/YadeWira/loly/blob/main/docs/ROADMAP.md).
 Only lolz **v22c4b** is in scope; older lolz versions and reading ytool `.ytp` are
 discarded / not planned.
@@ -20,6 +20,10 @@ discarded / not planned.
 4. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
    container/layer or future version).
+
+## Completed in 0.5.2 (2026-12-22)
+
+- Default extraction limit follows the destination's free space; short options.
 
 ## Completed in 0.5.1 (2026-12-22)
 
@@ -103,7 +107,7 @@ discarded / not planned.
 - **Release**: six binaries + archives (including docs/CONTAINER/SREP and OSREP license) +
   `SHA256SUMS`; selftest 67, Wine container/OSREP roundtrips exact.
 
-## After 0.5.1
+## After 0.5.2
 
 - **Verification follow-ups**: real `libsrep.so`/`srep.dll` runtime test, filter benchmark
   on larger real corpora, automated Windows 10/7/XP VM matrix.

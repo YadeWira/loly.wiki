@@ -70,13 +70,17 @@ and `compat pack` with exit 1.
 
 ## Common switches
 
+- Short forms (0.5.2): `-1`..`-5` (level), `-d` (dict), `-b` (block size), `-s` (split),
+  `-m` (metadata), `-i` (include), `-x` (exclude), `-D` (output dir); values are a separate
+  argument. Not for `loly compat`.
 - `-o PATH`, `--output=PATH` — output path (one input) or directory; `-o -` for raw stdout.
 - `--output-dir=DIR` — output directory (exclusive with `-o`).
 - `-f`, `--force` — replace/merge an existing output (otherwise refused); with `--split`
   removes stale higher regular numbered parts of the same base only.
 - `-th N`, `--threads=N` — worker threads (0 auto or 1..256; default 1 since 0.5.0).
 - `--max-output=SIZE` — cap decoded output (`x`, `t`; for containers caps original bytes;
-  default 256M; `0` = no limit).
+  `0` = no limit). Without it, `x` is limited by the free space of the destination
+  (256M only if that cannot be queried); `t` and stdout output are unlimited.
 - `--progress=auto|always|never`, `--no-progress` — live progress on stderr (`a`, `x`,
   `t`, `bench`); auto only on a TTY, `-q` suppresses, stdout/`--json` never polluted.
 - `--no-verify`, `--no-sync`, `--clean-temps` (stale temp files + `.loly-tmp-*` staging

@@ -1,6 +1,8 @@
 # Progress
 
-Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-22, release 0.5.1).
+Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-22, release 0.5.2).
+
+0.5.2 (2026-12-22) limits `loly x` by the destination's free space instead of 256 MiB when `--max-output` is not given (`t` and stdout are unlimited) and adds short options; streams and compression are unchanged. See [[Testing]].
 
 0.5.1 (2026-12-22) lets the Windows x86 decoder run on XP and fixes non-ASCII file names on Windows; streams and compression are unchanged from 0.5.0. Checked on real Windows 10 and 7 (x64 full, x64 and x86 decoders) and XP (x86 decoder); see [[Testing]].
 

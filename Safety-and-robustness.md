@@ -21,7 +21,9 @@ counts and reports `LOLY_ERR_FILE` with a message instead of trusting the stream
 - **Never overwrite without `-f`**; an output equal to any input path/inode is refused; two
   inputs producing the same output are refused. With `--split`, `-f` removes stale higher
   numbered regular parts of the exact base only (never symlinks/unrelated files).
-- **`--max-output=SIZE`** (default 256 MiB; `0` = unlimited) is enforced against declared
+- **Output limit:** without `--max-output`, `x` is limited by the destination's free space
+  and `t`/stdout are unlimited. A limit (that one or `--max-output=SIZE`; `0` = unlimited)
+  is enforced against declared
   sizes and emitted bytes, in normal and test-only (`-n`) modes; stdin is spooled to a
   registered temp before output clobber checks.
 - **Signals**: `SIGINT`/`SIGTERM`/`SIGHUP` abort cleanly (exit 128+sig, e.g. 130/143/129),

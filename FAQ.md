@@ -150,7 +150,7 @@ sample with `--threads=1`, 0.5.0 is +6.71 % (L1), +1.15 % (L3), +0.23 % (L4) and
 See [[Benchmarks]].
 
 **Which platforms are supported?**
-v0.5.1 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
+v0.5.2 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
 x86_64 (encode + decode), plus Linux and Windows x86/x86_64 decoder-only (they also decode
 containers v1/v2/v3, split volumes, and embedded OSREP v7/v6). Source builds add three
 static Linux targets (`static-linux-x64`, `static-linux-x64-decoder`, `static-linux-x86`).
@@ -159,10 +159,15 @@ repro-static, macOS); Windows binaries are verified under Wine 10 and on
 real Windows 10 and 7 VMs; the x86 decoder also on XP (0.5.0 and earlier do not load
 there). Non-ASCII names work since 0.5.1; the console may show `?` for characters its code
 page or font lacks. Archives
-(`loly-0.5.1-linux.tar.gz`, `loly-0.5.1-windows.zip`) include docs and OSREP license;
+(`loly-0.5.2-linux.tar.gz`, `loly-0.5.2-windows.zip`) include docs and OSREP license;
 `SHA256SUMS` covers all assets; builds are reproducible with `SOURCE_DATE_EPOCH`.
 macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback; Darwin metadata keeps mtime seconds only); real `libsrep` runtime is unverified; the
 Windows CLS worker/DLL remains future work; details in `docs/PLATFORMS.md`.
+
+**`--max-output exceeded` when extracting a large file?**
+Up to 0.5.1 `x` and `t` were capped at 256 MiB unless `--max-output` was given (`0` = no
+limit). Since 0.5.2 `x` is limited by the free space of the destination and `t` is
+unlimited.
 
 **How do I report a bug or contribute?**
 Open an issue on GitHub with a minimal reproducer (input/stream/container, command,

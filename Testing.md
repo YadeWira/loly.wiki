@@ -143,6 +143,12 @@ python3 -I tools/tables/verify.py           # regenerate tables and validate che
 ./build/loly selftest                       # 91 checks
 ```
 
+0.5.2 (run before the version number was bumped): Linux `make check` (CLI 574, container
+832, srep 521 with real SREP skipped, API 19, regress), compat 277; default extraction
+above 256 MiB on real Windows 10 and 7 (x64 full, x64 and x86 decoders) and XP (x86
+decoder); full-disk refusal not tested on XP; macOS not compiled locally. After the bump,
+`make check` and compat 277 passed on Linux. Full list in `docs/PLATFORMS.md`.
+
 0.5.1 on real Windows VMs (run before the version number was bumped): x64 full, x64 and x86
 decoders on Windows 10 and 7, x86 decoder on XP; selftest 91/91, decoding of Linux-made
 streams, containers and split volumes matched, non-ASCII names, x64 encoder output matched
