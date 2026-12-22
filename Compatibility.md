@@ -69,8 +69,9 @@ tables.
   3.95 Windows (Wine) verified separately in WP43.
 - **Limits**: legacy `compat` commands do not read split volumes or v3 metadata (they
   remain raw-stream/compat oriented); x86 decoder-only builds are decode-only; Windows
-  builds exist (x64 full and x86/x64 decoder-only), verified under Wine 10, not a physical
-  Windows VM; the Windows CLS transfer worker/DLL remains future work; model pins without
+  builds exist (x64 full and x86/x64 decoder-only), verified under Wine 10 and, since 0.5.1, on real
+  Windows 10 and 7 VMs (x86 decoder also on XP; 0.5.0 and earlier x86 decoders do not load
+  there); the Windows CLS transfer worker/DLL remains future work; model pins without
   C options (`-pc/-cm/-dm/-gm/...`) are accepted/ignored; CLS runtime-only keys are
   parsed/reported but not mapped in file mode; stream bytes can differ from the original
   (format compatibility is verified).

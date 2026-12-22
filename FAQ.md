@@ -150,14 +150,16 @@ sample with `--threads=1`, 0.5.0 is +6.71 % (L1), +1.15 % (L3), +0.23 % (L4) and
 See [[Benchmarks]].
 
 **Which platforms are supported?**
-v0.5.0 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
+v0.5.1 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
 x86_64 (encode + decode), plus Linux and Windows x86/x86_64 decoder-only (they also decode
 containers v1/v2/v3, split volumes, and embedded OSREP v7/v6). Source builds add three
 static Linux targets (`static-linux-x64`, `static-linux-x64-decoder`, `static-linux-x86`).
 Linux is built/tested in CI (5 jobs: Linux x64, Windows x64, Linux/Windows x86 decoder,
-repro-static, macOS); Windows binaries are verified under Wine 10 (selftests
-91/91, v3/split roundtrips; no physical Windows VM run). Archives
-(`loly-0.5.0-linux.tar.gz`, `loly-0.5.0-windows.zip`) include docs and OSREP license;
+repro-static, macOS); Windows binaries are verified under Wine 10 and on
+real Windows 10 and 7 VMs; the x86 decoder also on XP (0.5.0 and earlier do not load
+there). Non-ASCII names work since 0.5.1; the console may show `?` for characters its code
+page or font lacks. Archives
+(`loly-0.5.1-linux.tar.gz`, `loly-0.5.1-windows.zip`) include docs and OSREP license;
 `SHA256SUMS` covers all assets; builds are reproducible with `SOURCE_DATE_EPOCH`.
 macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback; Darwin metadata keeps mtime seconds only); real `libsrep` runtime is unverified; the
 Windows CLS worker/DLL remains future work; details in `docs/PLATFORMS.md`.

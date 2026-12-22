@@ -143,7 +143,13 @@ python3 -I tools/tables/verify.py           # regenerate tables and validate che
 ./build/loly selftest                       # 91 checks
 ```
 
-Windows verification details: Wine 10 selftests 91/91 for `windows-x64/loly.exe`,
+0.5.1 on real Windows VMs (run before the version number was bumped): x64 full, x64 and x86
+decoders on Windows 10 and 7, x86 decoder on XP; selftest 91/91, decoding of Linux-made
+streams, containers and split volumes matched, non-ASCII names, x64 encoder output matched
+Linux, compat pack/unpack passed. Full list in `docs/PLATFORMS.md`. Linux/Wine after the
+bump: CLI 535, container 828, srep 521 (real SREP skipped), API 19, compat 277, regress.
+
+Windows verification details (0.4.0): Wine 10 selftests 91/91 for `windows-x64/loly.exe`,
 `windows-x64-decoder/loly.exe` and `windows-x86/loly.exe`; v3 `basic`/`full` and split
 roundtrips verified; real SREP 3.95 Windows under Wine verified separately in WP43; real
 SREP 3.96 Linux 541 checks; real `libsrep` runtime unverified; macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback).

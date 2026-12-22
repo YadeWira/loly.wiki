@@ -1,6 +1,8 @@
 # Progress
 
-Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-22, release 0.5.0).
+Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-22, release 0.5.1).
+
+0.5.1 (2026-12-22) lets the Windows x86 decoder run on XP and fixes non-ASCII file names on Windows; streams and compression are unchanged from 0.5.0. Checked on real Windows 10 and 7 (x64 full, x64 and x86 decoders) and XP (x86 decoder); see [[Testing]].
 
 > **Important (0.5.0): upgrading from 0.1.0 - 0.4.0.** Those versions could **not** decode
 > many original lolz streams, despite the earlier "100 %" claim (inputs over 16 MiB with a
@@ -93,7 +95,7 @@ The table below records earlier milestones; its sizes and counts are historical.
 | Reproducible/static/CI (WP47, 0.4.0) | **done** — `SOURCE_DATE_EPOCH` default 1797811200, deterministic C/FPC `-Xs`/zero PE timestamps, deterministic archives/`SHA256SUMS`; `static-linux-x64`, `static-linux-x64-decoder`, `static-linux-x86`, `check_static`; `make check_repro` / `check_repro.sh` PASS all 9 target pairs + `--release`; CI 5 jobs (Linux x64, Windows x64, Linux/Windows x86 decoder, repro-static, macOS CI passed on main `7d1fef3`; Windows imports only system DLLs |
 | Benchmarks (WP42, 0.4.0) | **done** — refreshed 35-case campaign (245/245 exact, 32/32 original decode, 49/49 acceptance; aggregate L3 24.685%, L5 24.138%, L1 25.618%; decode ~2x faster vs v0.2.0; encode timing caveat); new `FILTERS-BENCH.md` + `bench_filters.py` (34 cases raw vs OSREP/SREP, all roundtrips exact); both measured with 0.3.0 codec unchanged in 0.4.0 |
 | 0.4.0 tests/release (WP48) | **done** — 503 CLI, 828 container (Linux+Wine+decoder-only; ~800 Linux-only), 521 srep (516 without decoder-only; real SREP skipped in merge suite), 19 API, 277 compat, 112/112 decoder, selftest 91; six targets + three static Linux targets built; Wine 10 selftests 91/91 and v3 full/split roundtrips; NEWS/README/roadmap/docs/wikis refreshed |
-| Remaining after 0.4.0 | container solid/whole-container mode (per-entry independent streams only); metadata beyond v3 (ACLs/special files/absolute symlinks); encoder class 0/extra models/exposed knobs, special-model price selection, detector/ldmf tuning; decoder multithreading/SIMD/cache tuning and more fuzz; real Windows 10/7/x86 VM matrix, FreeArc/unarc tests, Windows CLS transfer worker/DLL; real `libsrep` runtime and larger filter benchmarks; optional non-v22c4b extensions. Older lolz versions and `.ytp` are out of scope |
+| Remaining after 0.4.0 | container solid/whole-container mode (per-entry independent streams only); metadata beyond v3 (ACLs/special files/absolute symlinks); encoder class 0/extra models/exposed knobs, special-model price selection, detector/ldmf tuning; decoder multithreading/SIMD/cache tuning and more fuzz; real Windows 10/7/x86 VM matrix (manual checks done in 0.5.1), FreeArc/unarc tests, Windows CLS transfer worker/DLL; real `libsrep` runtime and larger filter benchmarks; optional non-v22c4b extensions. Older lolz versions and `.ytp` are out of scope |
 
 Encoder targets are format validity and compatibility first, then ratio/speed. Per the
 project policy, the encoder does **not** need to be byte-identical to the original packer,

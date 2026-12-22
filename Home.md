@@ -18,8 +18,8 @@ Windows binaries remain;
 loly keeps lolz streams readable **and writable** on current systems with an independent
 implementation in **FreePascal + C** (FreePascal for the safety-critical layer, C for codec
 hot paths). No external dynamic libraries; OSREP 0.0.23 (MIT) is vendored in
-`contrib/osrep/`. Version **0.5.0** (decoder/encoder correctness fixes, smaller L4/L5
-output at higher CPU cost, default one thread) is
+`contrib/osrep/`. Version **0.5.1** (Windows XP x86 decoder and non-ASCII names on Windows; 0.5.0 brought
+decoder/encoder correctness fixes, smaller L4/L5 output and a default of one thread) is
 released with prebuilt Linux/Windows binaries; loly writes new compressed files with the
 default **`.lly`** extension (`.loly` alias), while original **`.lolz`** streams remain
 accepted.

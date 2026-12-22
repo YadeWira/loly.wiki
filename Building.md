@@ -116,7 +116,8 @@ The reference binaries are never committed to the repo.
   (WP43); real `libsrep.so`/`srep.dll` runtime remains unverified.
 - Full matrix, toolchain script, OS-layer details, historical verification sections and
   known limitations: [`docs/PLATFORMS.md`](https://github.com/YadeWira/loly/blob/main/docs/PLATFORMS.md).
-  Windows is verified under Wine 10 on Linux, not in a physical Windows VM; macOS CI passed
+  Windows is verified under Wine 10 on Linux and, since 0.5.1, by manual runs on real
+  Windows 10, 7 and (x86 decoder) XP VMs; macOS CI passed
   on main `7d1fef3` (Homebrew FPC/GCC, pure-Pascal OSREP fallback; Darwin metadata stores
   mtime seconds only); the Windows CLS transfer worker/DLL remains future work. Static glibc emits
   the known `cthreads` `dlopen`/NSS warning; optional shared-library SREP loading is not

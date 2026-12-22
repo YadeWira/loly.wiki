@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas and work items for **after 0.5.0**; not a compatibility promise. Full list and
+Ideas and work items for **after 0.5.1**; not a compatibility promise. Full list and
 details in [`docs/ROADMAP.md`](https://github.com/YadeWira/loly/blob/main/docs/ROADMAP.md).
 Only lolz **v22c4b** is in scope; older lolz versions and reading ytool `.ytp` are
 discarded / not planned.
@@ -8,17 +8,23 @@ discarded / not planned.
 ## Priority order (easiest first, hardest last)
 
 1. **Verification follow-ups (small):** runtime-test real `libsrep.so`/`srep.dll`, filter
-   benchmark on larger/real corpora, real Windows 10/7/x86 VM test runs.
+   benchmark on larger/real corpora, the automated suites on real Windows
+   (manual VM checks were done in 0.5.1).
 2. **Medium-hard (codec tuning):** lower L4/L5 CPU cost, L3 per-file regressions, extra literal models/exposed
    model-context knobs, special-model price-optimal selection, detector segmentation/
    width tuning, further ldmf/level presets; decoder memory/cache tuning and extra
    fuzz/sanitizer campaigns.
 3. **Hard:** optional container solid/whole-container mode; multithreaded decoder and
-   SIMD/assembly hot paths beyond the 0.3.0 C fast paths; real Windows 7/10/x86 VM matrix
+   SIMD/assembly hot paths beyond the 0.3.0 C fast paths; automated Windows 7/10/XP VM matrix
    and FreeArc/unarc integration tests.
 4. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
    container/layer or future version).
+
+## Completed in 0.5.1 (2026-12-22)
+
+- Windows x86 decoder loads on XP; non-ASCII names on Windows. Checked on real Windows 10,
+  7 and XP VMs.
 
 ## Completed in 0.5.0 (2026-12-22)
 
@@ -97,10 +103,10 @@ discarded / not planned.
 - **Release**: six binaries + archives (including docs/CONTAINER/SREP and OSREP license) +
   `SHA256SUMS`; selftest 67, Wine container/OSREP roundtrips exact.
 
-## After 0.5.0
+## After 0.5.1
 
 - **Verification follow-ups**: real `libsrep.so`/`srep.dll` runtime test, filter benchmark
-  on larger real corpora, real Windows 10/7/x86 VM matrix.
+  on larger real corpora, automated Windows 10/7/XP VM matrix.
 - **Container features**: optional solid/whole-container dedup mode (currently per-entry
   independent streams only); metadata beyond v3 (ACLs, special files, absolute/escaping
   symlink policy); mixed-filter entries if useful; size/age/content-based selection.

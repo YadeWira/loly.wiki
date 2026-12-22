@@ -95,7 +95,8 @@ intentional and not a compatibility issue for valid streams.
 - No integrity/authentication in raw streams: a damaged stream may decode to wrong bytes
   without detection; `t` verifies only that decoding completes safely. Containers verify
   their own SHA-256 digests but are not signed/authenticated.
-- Windows behavior is verified under Wine 10, not a native Windows VM; real
+- Windows behavior is verified under Wine 10 and by manual runs on real Windows 10, 7 and
+  (x86 decoder) XP VMs; real
   `libsrep.so`/`srep.dll` runtime is unverified; SREP library calls are not interruptible
   mid-call; macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback; Darwin metadata stores mtime seconds).
 - Fuzz coverage is extensive but not a proof; report crashes with a reproducer.
