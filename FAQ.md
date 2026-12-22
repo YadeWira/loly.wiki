@@ -1,9 +1,40 @@
 # FAQ
 
+**I used loly 0.1.0 - 0.4.0. What do I need to do?**
+Two things were wrong. (1) Those versions could not decode many original lolz streams:
+retry them with 0.5.0, and re-check any output you extracted from large or DXT5 data.
+(2) Their encoder could write streams that the original decoder rejects or decodes wrongly
+(dictionary above 16 MiB on a stream longer than 16 MiB, ldmf pieces over 32 KiB, raw chunk
+over an ldmf source, `--lmode=1` with block larger than dictionary). Compare the decoded
+output with your original files and recompress from the originals. If a stream made by older
+loly no longer decodes the same in 0.5.0 (rare; data larger than the dictionary) and the
+original is gone, extract it with the version that made it, then recompress. Raw streams
+carry no checksum, so a difference can be silent; `loly t` on a `.llyc` container checks
+SHA-256.
+
+**Is decoding 100 %?**
+We no longer claim that. 0.5.0 decodes byte-exact all 50 original-packer test streams that
+the original unpacker decodes, plus 7 `-dt0` streams it cannot. Earlier releases passed
+their tests and still had gaps, so please report any mismatch.
+
+**Why did compression get slower (or use one core)?**
+The default is now `--threads=1`, like the original's `-mt1` (more threads split the
+dictionary and cost ratio); `--threads=0` selects automatically. Levels 4 and 5 also try
+more candidates: about 2.7-2.9x the CPU time of 0.4.0 for about 1 % smaller output, with no
+gain on some files.
+
+**Are there known defects in the original lolz?**
+Yes. `-rt1` (rolz) can write streams the original unpacker cannot read (data lost);
+the author states that `-rt` and `-lm` do not work
+([krinkels.org](https://krinkels.org/resources/lolz.264/)). `-dt0` with `-mt>1` can store
+data that is not the input. `-gm01`/`-gm11`/`-gm21` on 24-bit raw content wrote streams the
+original unpacker crashes on, and loly cannot decode them either.
+
 **Is loly a clone of lolz?**
 No. It is an independent, MIT-licensed reconstruction of the **format** and CLI. The
-decoder reproduces every valid v22c4b stream byte-exact; the encoder produces valid
-streams that decoders (loly and original) accept, with good ratio/speed. Original defects
+decoder aims to reproduce every valid v22c4b stream byte-exact (see below for what is
+verified); the encoder produces streams that loly and the original decoder accepted in
+every 0.5.0 test. Original defects
 are not reproduced; improvements are welcome.
 
 **Why FreePascal + C?**
@@ -102,8 +133,8 @@ hashing and at OSREP/v6 safe points, so it exits promptly with no output/temp le
 
 **Does loly fix the crashes/bugs of the original decoder?**
 Yes. Malformed input yields a clean error (exit 1), never a crash, hang, partial output or
-unbounded allocation. `-dt0` type `0x3e` streams, which crash the original decoder, decode
-byte-exact in loly. Streams from broken legacy options `-lm1..4`/`-rt1` are rejected cleanly.
+unbounded allocation. `-dt0` type `0x3e` streams, which crash the original decoder, decoded
+byte-exact in loly in the tests. Streams from broken legacy options `-lm1..4`/`-rt1` are rejected cleanly.
 
 **Does loly check integrity?**
 Raw v22c4b has no checksum, so a damaged raw stream can decode to wrong bytes undetected;
@@ -112,29 +143,21 @@ manifest SHA-256 (and v3 metadata SHA-256; OSREP CRC/VHASH when the OSREP digest
 enabled) and verify them before extraction publishing.
 
 **What about `loly a` (compression) and ratio?**
-Implemented since 0.2.0 and tuned in 0.3.0 (codec unchanged in 0.4.0): literals + LZ
-(greedy/lazy/optimal DP with exact price model, `--level` presets), `cm=0`/`cm=1`, raw
-fallback, multi-block, `mtt0`/`mtt1` framing, C special-model/detection encoding, C ldmf
-encoder and real multithreading. 0.3.0 adds an AUTO model-context candidate, ldmf blob
-omission/copy-B/run descriptors and a better finder: full corpus 8.51 MB → **1,576,802 B**
-(ratio **0.18524**; quick oracle 20/20 ratio **0.70851**), 0 regressions, ~1.2x encode
-time. 21 MiB repeat at L3 ~1.064 MB vs oracle ~1.054 MB (L1 detect-off 1,054,104 B, 423 B
-below oracle). Fresh 0.4.0 benchmark campaign: 35 cases, 245/245 exact, 32/32 original
-streams decode exact, 49/49 original-decoder acceptance; aggregate L3 24.685%, L5 24.138%,
-L1 25.618%; decode ~2x faster than v0.2.0 (WP39 large-stream speedups ~2.3x–4.4x,
-byte-identical). New 34-case filter benchmark: filters help repetitive/far-repeat/raw-like
-generated cases and add overhead on small/text/DXT/random; see [[Benchmarks]] and
-`docs/FILTERS-BENCH.md`.
+Levels 1-5, optimal parser, special models, ldmf, `mtt0`/`mtt1`. On a 134-file corpus
+sample with `--threads=1`, 0.5.0 is +6.71 % (L1), +1.15 % (L3), +0.23 % (L4) and +0.19 %
+(L5) in total size against the original packer at `-mt1 -d16m`. L4/L5 are never larger than
+0.4.0 on that sample; L3 is slightly smaller in total but larger on 47 files (worst +2.15 %).
+See [[Benchmarks]].
 
 **Which platforms are supported?**
-v0.4.0 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
+v0.5.0 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
 x86_64 (encode + decode), plus Linux and Windows x86/x86_64 decoder-only (they also decode
 containers v1/v2/v3, split volumes, and embedded OSREP v7/v6). Source builds add three
 static Linux targets (`static-linux-x64`, `static-linux-x64-decoder`, `static-linux-x86`).
 Linux is built/tested in CI (5 jobs: Linux x64, Windows x64, Linux/Windows x86 decoder,
 repro-static, macOS); Windows binaries are verified under Wine 10 (selftests
 91/91, v3/split roundtrips; no physical Windows VM run). Archives
-(`loly-0.4.0-linux.tar.gz`, `loly-0.4.0-windows.zip`) include docs and OSREP license;
+(`loly-0.5.0-linux.tar.gz`, `loly-0.5.0-windows.zip`) include docs and OSREP license;
 `SHA256SUMS` covers all assets; builds are reproducible with `SOURCE_DATE_EPOCH`.
 macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback; Darwin metadata keeps mtime seconds only); real `libsrep` runtime is unverified; the
 Windows CLS worker/DLL remains future work; details in `docs/PLATFORMS.md`.

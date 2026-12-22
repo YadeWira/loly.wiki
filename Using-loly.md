@@ -14,9 +14,9 @@ library contract [`docs/API.md`](https://github.com/YadeWira/loly/blob/main/docs
 
 | command | what it does | status |
 |---|---|---|
-| `loly a FILE...` | compress regular `FILE` → `FILE.lly` raw v22c4b; `DIR` or filtered `FILE` → `.llyc` container | works (0.4.0): literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5, multithreading/multi-stream (`--threads`), folder containers, optional OSREP/SREP filter, entry selection, v3 metadata, `--split=SIZE`, stdin/stdout pipes |
+| `loly a FILE...` | compress regular `FILE` → `FILE.lly` raw v22c4b; `DIR` or filtered `FILE` → `.llyc` container | works: literals+LZ (greedy/lazy/optimal DP), `cm=0`/`cm=1`, raw fallback, DXT/raw/o1 detection models, C ldmf encoder, levels 1..5 (4/5 try more candidates since 0.5.0), multithreading/multi-stream (`--threads`), folder containers, optional OSREP/SREP filter, entry selection, v3 metadata, `--split=SIZE`, stdin/stdout pipes |
 | `loly compat ...` | legacy CLI (`pack`/`unpack`) and argv0 aliases `lolz_x64.exe` / `cls-lolz_x64.exe` | native FPC layer, `CLS.ini`/`arc.ini` mapping; Windows CLS transfer mode pending; does not read split sets |
-| `loly x FILE...` | raw `.lly`/`.loly`/`.lolz` → `FILE` (else `.out`); `.llyc` container → `DIR` (extracts/verifies entries) | works (decoder 100 %) |
+| `loly x FILE...` | raw `.lly`/`.loly`/`.lolz` → `FILE` (else `.out`); `.llyc` container → `DIR` (extracts/verifies entries) | works (see [[Compatibility]] for verified coverage) |
 | `loly t FILE...` | decode and verify raw stream, or every container entry + filter + metadata + size/SHA-256, without writing | works |
 | `loly info FILE...` | raw stream header/parameters or container summary (filter/metadata info) | works |
 | `loly list FILE...` | one-line raw summary or container entry list | works |
@@ -74,7 +74,7 @@ and `compat pack` with exit 1.
 - `--output-dir=DIR` — output directory (exclusive with `-o`).
 - `-f`, `--force` — replace/merge an existing output (otherwise refused); with `--split`
   removes stale higher regular numbered parts of the same base only.
-- `-th N`, `--threads=N` — worker threads (0 auto or 1..256; default auto).
+- `-th N`, `--threads=N` — worker threads (0 auto or 1..256; default 1 since 0.5.0).
 - `--max-output=SIZE` — cap decoded output (`x`, `t`; for containers caps original bytes;
   default 256M; `0` = no limit).
 - `--progress=auto|always|never`, `--no-progress` — live progress on stderr (`a`, `x`,

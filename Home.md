@@ -1,5 +1,16 @@
 # loly
 
+> **Important (0.5.0): upgrading from 0.1.0 - 0.4.0.** Those versions could **not** decode
+> many original lolz streams, despite the earlier "100 %" claim (inputs over 16 MiB with a
+> dictionary above 16 MiB, including the original's default `-d64m`; DXT5 under the default
+> `-dm34`; some raw24/DXT5 tail bytes; `-dtf1` float chunks). Their encoder could also write
+> streams the original decoder rejects or decodes wrongly (dictionary above 16 MiB on a
+> stream longer than 16 MiB, ldmf pieces over 32 KiB, raw chunk over an ldmf source,
+> `--lmode=1` with block larger than dictionary). **Verify such files and recompress from the
+> originals.** In rare cases, streams made by older loly from data larger than the dictionary
+> decode differently (or are rejected) in 0.5.0; raw streams have no checksum.
+> See [[Compatibility]] and [[FAQ]].
+
 **loly** is an MIT-licensed, open-source reverse-engineering reconstruction of **lolz v22c4b**,
 the closed-source universal compressor by ProFrager (Krinkels.org, 2016–2018; last public
 build 2018-12-30). The project appears abandoned by its creator (not confirmed) and only
@@ -7,8 +18,8 @@ Windows binaries remain;
 loly keeps lolz streams readable **and writable** on current systems with an independent
 implementation in **FreePascal + C** (FreePascal for the safety-critical layer, C for codec
 hot paths). No external dynamic libraries; OSREP 0.0.23 (MIT) is vendored in
-`contrib/osrep/`. Version **0.4.0** (container metadata v3, split volumes, stdin/stdout
-streams, public C/Pascal API, OSREP v6/SREP library driver, reproducible/static builds) is
+`contrib/osrep/`. Version **0.5.0** (decoder/encoder correctness fixes, smaller L4/L5
+output at higher CPU cost, default one thread) is
 released with prebuilt Linux/Windows binaries; loly writes new compressed files with the
 default **`.lly`** extension (`.loly` alias), while original **`.lolz`** streams remain
 accepted.
@@ -20,31 +31,17 @@ reverse engineering and verification. SREP (proprietary) is also not bundled.
 
 | part | progress |
 |---|---:|
-| **Decoding** (lolz v22c4b streams) | **100 %** (single-threaded; 0.3.0 hot paths optimized) |
-| Encoding (lolz v22c4b core) | **100 %** (0.3.0 ratio/ldmf improvements; codec unchanged in 0.4.0) |
+| **Decoding** (lolz v22c4b streams) | verified on 50/50 original-unpackable streams (100 KB - 70 MB) plus 7 `-dt0` streams; not proven complete |
+| Encoding (lolz v22c4b core) | working; 130/130 test jobs unpacked byte-exact by the original |
 | Release binaries (Linux/Windows x64 full; x86+x64 decoder-only; release ships 6 binaries; source adds 3 static Linux targets) | **100 %** |
 | CLI extras (0.3.0 + 0.4.0): progress, `.llyc` v1–v3 containers, OSREP/SREP filters, split volumes, stdin/stdout streams, metadata, API | **done** (v3 metadata/split/streams/API; no solid mode, single-threaded decoder) |
 | Reproducible/static builds + CI (5 jobs) | **done** (macOS CI passed on main `7d1fef3`) |
 
-Decoding is complete and verified byte-exact against the original decoder: settings header,
-`mtt0`/`mtt1` framing, adaptive rANS, LZ token grammar (`cm=0`/`cm=1`), detection/special
-models (DXT1/3/5, raw 8/16/24/32, o1/position contexts), and `ldmf`. 0.3.0 optimizes hot
-rANS/LZ/ring/output paths (guarded SSE2 + scalar fallback), byte-identical, ~2.3x–4.4x
-faster large-stream decode in host measurements (~2x faster than v0.2.0 in the fresh
-35-case campaign); decoder is still single-threaded. See [[Progress]] and
-[[Safety and robustness|Safety-and-robustness]].
-
-Encoding status: `loly a` compresses with a real C codec core: type-0 chunks, literals +
-LZ (greedy/lazy/optimal DP with exact price model, `auto` selection, presets
-`--level 1..5`), `cm=0`/`cm=1`, raw `0x3F` fallback, multi-block/multi-chunk, detection
-models (DXT1/3/5, raw 8/16/24/32, o1 contexts), C ldmf encoder and `--threads`
-multithreading (`mtt0`/`mtt1`, deterministic). 0.3.0 adds an AUTO-parser model-context
-candidate (kept only when smaller), ldmf blob omission without long spans, copy-B/run
-descriptors and a content-defined/backward-extension ldmf finder. Results: 71/71 corpus
-(8.51 MB → 1.58 MB, ratio **0.18524**; quick oracle 20/20 ratio **0.70851**), all cases
-improved or equal; 0.3.0 candidate costs ~1.2x encode time on the corpus; codec unchanged
-in 0.4.0. Native legacy compatibility (`loly compat`, aliases, `CLS.ini`/`arc.ini`) passes
-277/277 checks. Remaining work: see [[Roadmap]].
+0.5.0 fixes decoder and encoder mistakes that loly-only round-trips could not show (see
+above and [[Releases]]). Levels 4 and 5 are about 1 % smaller than 0.4.0 on a 134-file
+corpus sample and cost about 2.7-2.9x the CPU time; L1 and L3 speed is essentially unchanged.
+The default is now `--threads=1`. Current numbers are in [[Benchmarks]]. Remaining work:
+[[Roadmap]].
 
 **0.4.0 additions** (WP41–WP48, includes the unreleased 0.3.1 OSREP progress/cancel work):
 
@@ -141,7 +138,7 @@ tools/release/make_release.sh                 # build/stage release artifacts in
 - [[Testing]] — fixture corpus, differential harness, encoder harness, fuzz tools.
 - [[Benchmarks]] — loly vs original lolz (ratio, speed), current numbers.
 - [[Compatibility]] — legacy CLI, `CLS.ini`/FreeArc and CLS protocol status.
-- [[Roadmap]] — completed 0.4.0 work and future ideas after 0.4.0.
+- [[Roadmap]] — completed work and future ideas.
 - [[Releases]] — versions and changes.
 - [[FAQ]] — common questions.
 

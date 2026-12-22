@@ -5,11 +5,25 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
 
 ## Stream interoperability
 
-- Original v22c4b streams decode byte-exact in loly (`loly x`/`t`, `tools/ref/lolz_refdec.py`),
-  regardless of file extension (format detection parses the stream bytes).
-- loly-encoded streams are currently accepted by the original decoder on all checked cases
-  (20/20 quick oracle suite, 28/28 benchmark streams, targeted DXT/raw/multi-block/ldmf
-  cases; 49/49 benchmark acceptance). This output compatibility is **best-effort** within
+> **Important (0.5.0): upgrading from 0.1.0 - 0.4.0.** Those versions could **not** decode
+> many original lolz streams, despite the earlier "100 %" claim (inputs over 16 MiB with a
+> dictionary above 16 MiB, including the original's default `-d64m`; DXT5 under the default
+> `-dm34`; some raw24/DXT5 tail bytes; `-dtf1` float chunks). Their encoder could also write
+> streams the original decoder rejects or decodes wrongly (dictionary above 16 MiB on a
+> stream longer than 16 MiB, ldmf pieces over 32 KiB, raw chunk over an ldmf source,
+> `--lmode=1` with block larger than dictionary). **Verify such files and recompress from the
+> originals.** In rare cases, streams made by older loly from data larger than the dictionary
+> decode differently (or are rejected) in 0.5.0; raw streams have no checksum.
+> See [[Compatibility]] and [[FAQ]].
+
+- Original v22c4b streams, regardless of file extension: 0.5.0 decoded byte-exact all 50
+  test streams (100 KB - 70 MB) that the original unpacker decodes, on Linux x64, linux-x86
+  and windows-x64 decoder builds, and 7 `-dt0` streams it rejects. The Python reference
+  decoder `tools/ref/lolz_refdec.py` was not part of the 0.5.0 verification.
+- Not decodable: `-rt1`/`-lm` streams, and `-gm01/11/21` streams of 24-bit raw content that
+  the original unpacker also crashes on.
+- loly 0.5.0 streams: 130/130 encode jobs and 268 L4/L5 corpus streams were unpacked
+  byte-exact by the original decoder. This output compatibility is **best-effort** within
   v22c4b, not promised forever; loly's own default extension is `.lly` (`.loly` alias)
   while `.lolz` inputs remain supported permanently (Wira, 2026-12-21).
 - **Containers/filters (`.llyc`, 0.3.0; v3 metadata and split volumes in 0.4.0)** are
@@ -38,7 +52,7 @@ tables.
   clamps/quirks (`-d16m`, `-mt4/-mt0/-mt17`, `-mtt`, `-mtb32m`, `-tt4`, `-oh/-os`,
   `-fba/-fbb`, `-ldmf/-ldl/-lde/-ldc`, `-dt*`, model pins tolerated, `-m=` ignored,
   colon truncation); calls `loly_encode` directly. `-mt` now maps to real multithreading
-  (`--threads`), `-ldmf*` to the C ldmf encoder.
+  (`--threads`, default 1 since 0.5.0), `-ldmf*` to the C ldmf encoder.
 - **Decoder**: positional `IN OUT` maps to `loly_decode` (default overwrite, atomic temp,
   output==input refused, `--max-output=0` default). Reads `<exe dir>/CLS.ini` (section
   derived `cls-<method>`/`--section`, keys `Bufsize`, `transfer_*`, `MaxThreadsUsage`,

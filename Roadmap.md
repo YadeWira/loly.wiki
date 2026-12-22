@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas and work items for **after 0.4.0**; not a compatibility promise. Full list and
+Ideas and work items for **after 0.5.0**; not a compatibility promise. Full list and
 details in [`docs/ROADMAP.md`](https://github.com/YadeWira/loly/blob/main/docs/ROADMAP.md).
 Only lolz **v22c4b** is in scope; older lolz versions and reading ytool `.ytp` are
 discarded / not planned.
@@ -9,7 +9,7 @@ discarded / not planned.
 
 1. **Verification follow-ups (small):** runtime-test real `libsrep.so`/`srep.dll`, filter
    benchmark on larger/real corpora, real Windows 10/7/x86 VM test runs.
-2. **Medium-hard (codec tuning):** encoder class 0/extra literal models/exposed
+2. **Medium-hard (codec tuning):** lower L4/L5 CPU cost, L3 per-file regressions, extra literal models/exposed
    model-context knobs, special-model price-optimal selection, detector segmentation/
    width tuning, further ldmf/level presets; decoder memory/cache tuning and extra
    fuzz/sanitizer campaigns.
@@ -19,6 +19,11 @@ discarded / not planned.
 4. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
    container/layer or future version).
+
+## Completed in 0.5.0 (2026-12-22)
+
+- Decoder and encoder correctness fixes (see [[Releases]]), class 0 tokens, segmented L4/L5
+  candidate with width hints, default `--threads=1`.
 
 ## Completed in 0.4.0 (2026-12-21, WP41–WP48)
 
@@ -92,14 +97,14 @@ discarded / not planned.
 - **Release**: six binaries + archives (including docs/CONTAINER/SREP and OSREP license) +
   `SHA256SUMS`; selftest 67, Wine container/OSREP roundtrips exact.
 
-## After 0.4.0
+## After 0.5.0
 
 - **Verification follow-ups**: real `libsrep.so`/`srep.dll` runtime test, filter benchmark
   on larger real corpora, real Windows 10/7/x86 VM matrix.
 - **Container features**: optional solid/whole-container dedup mode (currently per-entry
   independent streams only); metadata beyond v3 (ACLs, special files, absolute/escaping
   symlink policy); mixed-filter entries if useful; size/age/content-based selection.
-- **Encoder tuning**: class 0 tokens, extra literal models, exposed model-context knobs,
+- **Encoder tuning**: extra literal models, exposed model-context knobs,
   special-model price-optimal token selection, detector segmentation/width estimation,
   further ldmf/level tuning.
 - **Decoder performance**: multithreaded decoding, SIMD/assembly beyond the 0.3.0 C fast

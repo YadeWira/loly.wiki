@@ -5,10 +5,32 @@ tag.
 
 | version | date | highlights |
 |---|---|---|
+| [v0.5.0](https://github.com/YadeWira/loly/releases/tag/v0.5.0) | 2026-12-22 | **Correctness release.** 0.1.0-0.4.0 could not decode many original streams and their encoder could write streams the original decoder rejects or decodes wrongly (details below). Class 0 tokens; segmented candidate at L4/L5 (about -1 % vs 0.4.0, about 2.7-2.9x CPU); L1-L3 speed essentially unchanged; default `--threads=1`; `tests/regress/`; selftest 91/91 on seven builds; reproducible check 9/9. See `NEWS`. |
 | [v0.4.0](https://github.com/YadeWira/loly/releases/tag/v0.4.0) | 2026-12-21 | **Container metadata, split volumes, streams/API, reproducible builds, OSREP v6/SREP library, benchmarks.** `--clean-temps` stale staging dirs and `--include`/`--exclude` globs; opt-in `.llyc` v3 metadata (`--metadata=basic|full`); split volumes (`--split=SIZE`, auto `.001` read); stdin/stdout pipes; public C/Pascal library (`docs/API.md`, `make lib`, examples, 19 checks); OSREP v6 modes `m0..m5`/`mx` + params, filter progress/cancel integration; SREP shared-library driver (`libsrep.so`/`srep.dll`; fake `.so`/`.dll` loading verified, real `libsrep` runtime unverified) with real SREP 3.95 Windows (Wine) / 3.96 Linux verified; `SOURCE_DATE_EPOCH`, static Linux targets, repro check (9 target pairs + packaging), 5-job CI; refreshed 35-case benchmarks + new 34-case filter benchmark (measured with 0.3.0 codec); 503 CLI / 828 container / 521 srep (516 without decoder-only) / 19 API / 277 compat / 112 decoder checks, selftest 91; Wine 10 selftests 91/91 and v3/split roundtrips. See `NEWS` 0.4.0 section. |
 | [v0.3.0](https://github.com/YadeWira/loly/releases/tag/v0.3.0) | 2026-12-21 | **Folders, filters, progress and tuning.** Live progress bars/details (`--progress=auto|always|never`, `--no-progress`); folder/multi-file `.llyc` containers (v2, v1 compatible; paths/empty dirs/SHA-256/safe paths/atomic staging); optional dedup filters inside containers — embedded MIT OSREP 0.0.23 (`--osrep`, v7/`-m6`, full + decoder-only) and external SREP driver (`--srep`, `--srep-path`); encoder ratio/ldmf improvements (71/71 full ratio 0.18524, quick 0.70851); decoder hot-path speedups (~2.3x–4.4x large streams, byte-identical). Six binaries, archives with OSREP license/docs, `SHA256SUMS`; 206 CLI / 279 container / 285 (326 with SREP) srep / 277 compat / 112 decoder checks, selftest 67. |
 | [v0.2.0](https://github.com/YadeWira/loly/releases/tag/v0.2.0) | 2026-12-21 | **Encoder + cross-platform binaries.** C encoder (`loly a`, levels 1..5, optimal parser, DXT/raw/o1 detection models, ldmf, `--threads` multithreading), native legacy compat layer (`loly compat`, aliases, `CLS.ini`/`arc.ini`), safe modern CLI (`--stats`/`--json`, atomic writes), output default **`.lly`** (`.loly` alias; `.lolz` still accepted). Six prebuilt binaries: Linux/Windows x86_64 full (encode+decode), Linux/Windows x86 and x86_64 decoder-only; archives + `SHA256SUMS`. Verified: 112/112 core + 17/17 large fixtures, decoder fuzz/mutations, 20/20 quick encoder oracle (ratio 0.7090), 71/71 full encoder (ratio 0.1855), 277/277 compat, 245/245 benchmark streams exact / 49/49 original-decoder acceptance. |
 | [v0.1.0](https://github.com/YadeWira/loly/releases/tag/v0.1.0) | 2026-12-20 | **Decoder milestone.** Complete lolz v22c4b decoder in FPC+C behind `loly_encode`-ready ABI: `loly x`/`t`/`info`/`list`; format header/framing, adaptive rANS, LZ core, DXT/raw/o1 special models, ldmf; safe CLI with atomic writes, `--max-output`, JSON/stats; CI green; 112/112 core + 17/17 large fixtures, 100/100 differential fuzz, ASan/UBSan clean. Compression not implemented in this release. |
+
+## 0.5.0 upgrade notes
+
+> **Important (0.5.0): upgrading from 0.1.0 - 0.4.0.** Those versions could **not** decode
+> many original lolz streams, despite the earlier "100 %" claim (inputs over 16 MiB with a
+> dictionary above 16 MiB, including the original's default `-d64m`; DXT5 under the default
+> `-dm34`; some raw24/DXT5 tail bytes; `-dtf1` float chunks). Their encoder could also write
+> streams the original decoder rejects or decodes wrongly (dictionary above 16 MiB on a
+> stream longer than 16 MiB, ldmf pieces over 32 KiB, raw chunk over an ldmf source,
+> `--lmode=1` with block larger than dictionary). **Verify such files and recompress from the
+> originals.** In rare cases, streams made by older loly from data larger than the dictionary
+> decode differently (or are rejected) in 0.5.0; raw streams have no checksum.
+> See [[Compatibility]] and [[FAQ]].
+
+If the original file is gone, extract a loly-made stream with the loly version that made it,
+then recompress with 0.5.0.
+
+Original-packer defects found (not reproduced by loly's encoder): `-rt1` can write unreadable
+streams (the author says `-rt`/`-lm` do not work,
+[krinkels.org](https://krinkels.org/resources/lolz.264/)); `-dt0` with `-mt>1` can lose data;
+`-gm01/11/21` on 24-bit raw content writes streams that crash the original unpacker.
 
 ## 0.4.0 development history (published as v0.4.0; includes unreleased 0.3.1 work)
 

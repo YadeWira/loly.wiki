@@ -1,20 +1,38 @@
 # Progress
 
-Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-21, release 0.4.0).
+Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-22, release 0.5.0).
 
-## Decoding — 100 %
+> **Important (0.5.0): upgrading from 0.1.0 - 0.4.0.** Those versions could **not** decode
+> many original lolz streams, despite the earlier "100 %" claim (inputs over 16 MiB with a
+> dictionary above 16 MiB, including the original's default `-d64m`; DXT5 under the default
+> `-dm34`; some raw24/DXT5 tail bytes; `-dtf1` float chunks). Their encoder could also write
+> streams the original decoder rejects or decodes wrongly (dictionary above 16 MiB on a
+> stream longer than 16 MiB, ldmf pieces over 32 KiB, raw chunk over an ldmf source,
+> `--lmode=1` with block larger than dictionary). **Verify such files and recompress from the
+> originals.** In rare cases, streams made by older loly from data larger than the dictionary
+> decode differently (or are rejected) in 0.5.0; raw streams have no checksum.
+> See [[Compatibility]] and [[FAQ]].
+
+The "100 %" figures published up to 0.4.0 were wrong; the areas below are implemented and
+tested, which is not a proof of completeness.
+
+## Decoding
 
 | area | progress | notes |
 |---|---:|---|
-| 9-byte settings header + `mtt0`/`mtt1` framing | 100 % | bitfields, record ordering, terminator |
-| Entropy layer (adaptive rANS) | 100 % | 14/15/16-bit binary models, 7/8/9/16/32-symbol threshold models, resets |
-| Core LZ grammar | 100 % | literals, 16 match classes, rep cache, `cm=0` and `cm=1` |
-| Detection and special models | 100 % | DXT1/DXT3/DXT5 colour/alpha, raw 8/16/24/32, o1/position contexts, width hint |
-| `ldmf` | 100 % | blob format, state machine, virtual memory/temp spill |
-| CLI decode/inspect | 100 % | `x`, `t`, `info`/`list`, `selftest` |
-| **Overall decoding** | **100 %** | every format feature emitted by v22c4b |
+| 9-byte settings header + `mtt0`/`mtt1` framing | implemented | bitfields, record ordering, terminator |
+| Entropy layer (adaptive rANS) | implemented | 14/15/16-bit binary models, 7/8/9/16/32-symbol threshold models, resets |
+| Core LZ grammar | implemented | literals, 16 match classes, rep cache, `cm=0` and `cm=1` |
+| Detection and special models | implemented | DXT1/DXT3/DXT5 colour/alpha, raw 8/16/24/32, o1/position contexts, width hint |
+| `ldmf` | implemented | blob format, state machine, virtual memory/temp spill |
+| CLI decode/inspect | implemented | `x`, `t`, `info`/`list`, `selftest` |
+| **Overall decoding** | implemented | 0.5.0: 50/50 original-unpackable test streams and 7 `-dt0` streams exact |
 
 ### Evidence
+
+**0.5.0:** 57 original-packer streams (above), `tests/regress/`, selftest 91/91 on seven
+builds, 130/130 encode jobs unpacked byte-exact by the original. The list below is from
+earlier releases and did not catch the 0.5.0 fixes.
 
 - **112/112** committed core fixtures byte-exact (or cleanly rejected where the fixture
   expects failure) with `build/loly`.
@@ -35,10 +53,13 @@ Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-21, releas
   marks those fixtures `safe`.
 - `-dt0` streams (pseudo-type `0x3e`) **do decode byte-exact** here, although the original
   decoder page-faults on them (the packer encodes them with the fixed `0x0f` context row).
-- Types 8 (BC5) and 32–36 / states 9–13 are never emitted by the v22c4b packer and have no
-  meaningful decoder handler in the original; loly treats them safely.
+- Float chunk types 32–36 (states 9–13, `-dtf1`) are emitted by the packer; loly up to 0.4.0
+  decoded them wrongly, fixed in 0.5.0.
 
-## Encoding — 100 % (0.3.0; codec unchanged in 0.4.0)
+## Encoding
+
+0.5.0: encoder fixes, class 0 tokens, segmented L4/L5 candidate, default `--threads=1`.
+The table below records earlier milestones; its sizes and counts are historical.
 
 | area | status |
 |---|---|
