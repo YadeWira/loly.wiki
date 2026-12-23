@@ -17,9 +17,12 @@ We no longer claim that. 0.5.0 decodes byte-exact all 50 original-packer test st
 the original unpacker decodes, plus 7 `-dt0` streams it cannot. Earlier releases passed
 their tests and still had gaps, so please report any mismatch.
 
-**Why did compression get slower (or use one core)?**
-The default is now `--threads=1`, like the original's `-mt1` (more threads split the
-dictionary and cost ratio); `--threads=0` selects automatically. Levels 4 and 5 also try
+**Why is my file larger than with 0.5.x (or why did compression get faster)?**
+Since 0.6.0 `loly a` uses several streams at levels 1-3 for inputs of 16 MiB or more (one
+per 8 MiB, up to the CPU count and 16). Blocks of the input are dealt to the streams in
+turn and each has its own history, so repeated data is often stored again by each stream; on very repetitive data the output can be several times larger.
+`--threads=1` restores the single-stream ratio. Levels 4 and 5 use one stream unless you
+ask for more. Levels 4 and 5 also try
 more candidates: about 2.7-2.9x the CPU time of 0.4.0 for about 1 % smaller output, with no
 gain on some files.
 
@@ -120,16 +123,13 @@ It exposes `loly_decode`, `loly_decode_stream`, `loly_inspect`, `loly_inspect_st
 have no checksum.
 
 **Does loly show progress?**
-Yes since 0.3.0, extended in 0.4.0: `--progress=auto|always|never` (default auto only when
-stderr is a TTY) and `--no-progress`. TTY gets a portable ASCII bar with per-file index,
-percent, stage/pass, processed/total input, output bytes, elapsed, speed, ETA and overall;
-redirected stderr with `always` gets plain periodic lines. Progress goes only to stderr,
-`-q` suppresses it and `--json` stdout stays clean. Filtered containers show `read+hash`,
-OSREP `pass 1/3..3/3` (and `p/1` for v6), `unfilter osrep` and `unfilter osrep sha256`
-detail; codec progress lines carry `[osrep]`/`[srep]` tags by default; external SREP
-shows a refreshed static stage line. Ctrl+C/SIGINT/TERM/HUP is polled while reading/
-hashing and at OSREP/v6 safe points, so it exits promptly with no output/temp leftovers
-(in-process library SREP calls cannot be interrupted mid-call).
+Yes: one bar per file (`Compressing`, then `Verifying`; `Extracting`; `Testing`;
+`Benchmarking`) with the file name, percent, speed and time left, on stderr, by default
+only on a terminal (`--progress=auto|always|never`, `--no-progress`; `-q` suppresses it).
+Time left appears once it means something and is rough, because the codec reports by
+blocks and passes. Redirected `--progress=always` prints plain lines. Ctrl+C exits
+promptly and leaves no output or temporary files (an in-process library SREP call cannot
+be interrupted mid-call).
 
 **Does loly fix the crashes/bugs of the original decoder?**
 Yes. Malformed input yields a clean error (exit 1), never a crash, hang, partial output or
@@ -150,7 +150,7 @@ sample with `--threads=1`, 0.5.0 is +6.71 % (L1), +1.15 % (L3), +0.23 % (L4) and
 See [[Benchmarks]].
 
 **Which platforms are supported?**
-v0.5.2 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
+v0.6.0 ships six prebuilt binaries from the same FPC+C sources: Linux x86_64 and Windows
 x86_64 (encode + decode), plus Linux and Windows x86/x86_64 decoder-only (they also decode
 containers v1/v2/v3, split volumes, and embedded OSREP v7/v6). Source builds add three
 static Linux targets (`static-linux-x64`, `static-linux-x64-decoder`, `static-linux-x86`).
@@ -159,7 +159,7 @@ repro-static, macOS); Windows binaries are verified under Wine 10 and on
 real Windows 10 and 7 VMs; the x86 decoder also on XP (0.5.0 and earlier do not load
 there). Non-ASCII names work since 0.5.1; the console may show `?` for characters its code
 page or font lacks. Archives
-(`loly-0.5.2-linux.tar.gz`, `loly-0.5.2-windows.zip`) include docs and OSREP license;
+(`loly-0.6.0-linux.tar.gz`, `loly-0.6.0-windows.zip`) include docs and OSREP license;
 `SHA256SUMS` covers all assets; builds are reproducible with `SOURCE_DATE_EPOCH`.
 macOS CI passed on main `7d1fef3` (pure-Pascal OSREP fallback; Darwin metadata keeps mtime seconds only); real `libsrep` runtime is unverified; the
 Windows CLS worker/DLL remains future work; details in `docs/PLATFORMS.md`.

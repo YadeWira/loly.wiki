@@ -18,7 +18,7 @@ Windows binaries remain;
 loly keeps lolz streams readable **and writable** on current systems with an independent
 implementation in **FreePascal + C** (FreePascal for the safety-critical layer, C for codec
 hot paths). No external dynamic libraries; OSREP 0.0.23 (MIT) is vendored in
-`contrib/osrep/`. Version **0.5.2** (extraction limited by free disk space instead of 256 MiB, short options; 0.5.1 brought the Windows XP x86 decoder and non-ASCII names on Windows; 0.5.0 brought
+`contrib/osrep/`. Version **0.6.0** (faster compression with automatic threads at levels 1-3, one progress bar per file, clearer messages, built with FreePascal 3.2.4; 0.5.2 limited extraction by free disk space instead of 256 MiB, short options; 0.5.1 brought the Windows XP x86 decoder and non-ASCII names on Windows; 0.5.0 brought
 decoder/encoder correctness fixes, smaller L4/L5 output and a default of one thread) is
 released with prebuilt Linux/Windows binaries; loly writes new compressed files with the
 default **`.lly`** extension (`.loly` alias), while original **`.lolz`** streams remain
@@ -40,7 +40,7 @@ reverse engineering and verification. SREP (proprietary) is also not bundled.
 0.5.0 fixes decoder and encoder mistakes that loly-only round-trips could not show (see
 above and [[Releases]]). Levels 4 and 5 are about 1 % smaller than 0.4.0 on a 134-file
 corpus sample and cost about 2.7-2.9x the CPU time; L1 and L3 speed is essentially unchanged.
-The default is now `--threads=1`. Current numbers are in [[Benchmarks]]. Remaining work:
+Since 0.6.0 the default is automatic threads at levels 1-3 (at least 8 MiB of input each) and one stream at 4-5; very repetitive data compresses several times worse with more than one stream, `--threads=1` avoids it. Current numbers are in [[Benchmarks]]. Remaining work:
 [[Roadmap]].
 
 **0.4.0 additions** (WP41–WP48, includes the unreleased 0.3.1 OSREP progress/cancel work):

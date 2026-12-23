@@ -21,7 +21,7 @@ library contract [`docs/API.md`](https://github.com/YadeWira/loly/blob/main/docs
 | `loly info FILE...` | raw stream header/parameters or container summary (filter/metadata info) | works |
 | `loly list FILE...` | one-line raw summary or container entry list | works |
 | `loly bench [options] FILE...` | time encode + decode runs (raw streams) | works in full builds; refused cleanly in decoder-only builds |
-| `loly selftest` | checks of the FPC safety layer, codec abi, container/filters/metadata/split (OSREP) | works (91 checks) |
+| `loly selftest` | checks of the FPC safety layer, codec abi, container/filters/metadata/split (OSREP) | works (101 checks) |
 | `loly --version`, `-V` | version, codec core, build | works |
 | `loly --help`, `-h` | help text | works |
 
@@ -77,12 +77,18 @@ and `compat pack` with exit 1.
 - `--output-dir=DIR` — output directory (exclusive with `-o`).
 - `-f`, `--force` — replace/merge an existing output (otherwise refused); with `--split`
   removes stale higher regular numbered parts of the same base only.
-- `-th N`, `--threads=N` — worker threads (0 auto or 1..256; default 1 since 0.5.0).
+- `-th N`, `--threads=N` — worker threads (0 auto or 1..256). Default for `a` since 0.6.0:
+  auto at levels 1-3, one stream at 4-5. Auto gives each stream at least 8 MiB of input.
+  Several streams compress worse, much worse on very repetitive data; `--threads=1` gives
+  the best ratio and the same bytes on every machine.
 - `--max-output=SIZE` — cap decoded output (`x`, `t`; for containers caps original bytes;
   `0` = no limit). Without it, `x` is limited by the free space of the destination
   (256M only if that cannot be queried); `t` and stdout output are unlimited.
 - `--progress=auto|always|never`, `--no-progress` — live progress on stderr (`a`, `x`,
   `t`, `bench`); auto only on a TTY, `-q` suppresses, stdout/`--json` never polluted.
+- Success lines show sizes, ratio and time (`t`: decoded bytes and time), with a `total:`
+  line for several files; `-q` prints only errors. `info`/`list` say the original size of
+  a raw stream is unknown (it is not stored).
 - `--no-verify`, `--no-sync`, `--clean-temps` (stale temp files + `.loly-tmp-*` staging
   dirs, plus system temp for stdin/stdout runs), `-n/--dry-run`, `-q/--quiet`, `--stats`,
   `--json`, `--`.

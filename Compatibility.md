@@ -52,7 +52,7 @@ tables.
   clamps/quirks (`-d16m`, `-mt4/-mt0/-mt17`, `-mtt`, `-mtb32m`, `-tt4`, `-oh/-os`,
   `-fba/-fbb`, `-ldmf/-ldl/-lde/-ldc`, `-dt*`, model pins tolerated, `-m=` ignored,
   colon truncation); calls `loly_encode` directly. `-mt` now maps to real multithreading
-  (`--threads`, default 1 since 0.5.0), `-ldmf*` to the C ldmf encoder.
+  (`--threads`; `loly compat` keeps its default of 1), `-ldmf*` to the C ldmf encoder.
 - **Decoder**: positional `IN OUT` maps to `loly_decode` (default overwrite, atomic temp,
   output==input refused, `--max-output=0` default). Reads `<exe dir>/CLS.ini` (section
   derived `cls-<method>`/`--section`, keys `Bufsize`, `transfer_*`, `MaxThreadsUsage`,

@@ -28,7 +28,7 @@
 | `tools/bench/` | `compare_lolz.py`/`compare_lolz.sh` codec benchmark suite and `bench_filters.py` OSREP/SREP filter benchmark |
 | `tools/compat/` | legacy CLI/CLS.ini/arc.ini translator, wrappers, CLS protocol mock |
 | `tools/oracle/` | Wine oracle wrapper for the original binaries |
-| `tools/toolchain/` | local i386 FPC/minGW toolchain setup script + notes (no binaries committed) |
+| `tools/toolchain/` | FPC 3.2.4 toolchain setup script + notes (no binaries committed) |
 | `tools/release/` | `make_release.sh` (six binaries, archives, deterministic `SHA256SUMS`), `check_repro.sh` (reproducibility check) |
 | `tests/fixtures/` | 112 committed core fixtures + manifests/inputs; container fixtures in `tests/fixtures/containers/` (v1 and embedded-OSREP `.llyc`) |
 | `tests/decoders/loly.sh`, `loly32.sh` | wrappers used by the differential harness (Linux x64, Linux x86 decoder-only) |

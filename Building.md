@@ -2,15 +2,15 @@
 
 ## Requirements
 
-- **FreePascal 3.2.2** (`fpc`, `ppcx64`) and **GCC** (or Clang) with `make`.
+- **FreePascal 3.2.4** (`tools/toolchain/setup_fpc.sh` installs it from the official downloads) and **GCC** (or Clang) with `make`.
 - Python 3 only for the development tools, tests and reference decoders/encoders.
 - Wine and the reference binaries are needed **only** for differential tests against the
   original oracle (`tools/oracle/oracle.sh`) and for optional Windows build smoke checks.
 - Windows x64 cross build: `fpc -Twin64` RTL units plus `x86_64-w64-mingw32-gcc`.
-- x86 (32-bit) decoder-only builds: local i386 toolchain prepared by
-  `tools/toolchain/setup_i386.sh` (no sudo, no toolchain binaries committed).
+- x86 (32-bit) decoder-only builds: 32-bit GCC support (the compiler units come from
+  `setup_fpc.sh`; no sudo, no toolchain binaries committed).
 - Static Linux builds: static libc/libgcc archives (`libc6-dev`; for `static-linux-x86`
-  also `gcc-multilib`/`libc6-dev-i386` + i386 FPC toolchain) and GNU `ld`.
+  also `gcc-multilib`/`libc6-dev-i386`) and GNU `ld`.
 - Reproducible-build checks need POSIX tools (`sha256sum`, `cmp`, `tar`, `gzip`, `zip`)
   and, for the default Linux+Windows x64 check, the Win64 toolchain. Default
   `SOURCE_DATE_EPOCH=1797811200` (`2026-12-21T00:00:00Z`).

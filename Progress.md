@@ -1,6 +1,8 @@
 # Progress
 
-Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-22, release 0.5.2).
+Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-23, release 0.6.0).
+
+0.6.0 (2026-12-23) replaces the progress display with one bar per file, adds sizes, ratio and time to success lines and advice to some errors, and requires FreePascal 3.2.4; stream formats are unchanged. It also makes compression faster: `loly a` uses automatic threads at levels 1-3 (one stream per 8 MiB of input) and one stream at 4-5, so very repetitive data of 16 MiB or more can compress several times worse at levels 1-3 (`--threads=1` restores the ratio). See [[Benchmarks]] and [[Testing]].
 
 0.5.2 (2026-12-22) limits `loly x` by the destination's free space instead of 256 MiB when `--max-output` is not given (`t` and stdout are unlimited) and adds short options; streams and compression are unchanged. See [[Testing]].
 

@@ -16,6 +16,21 @@ python3 -I tools/bench/bench_filters.py --list
 python3 -I tools/bench/bench_filters.py --srep-path /path/to/srep64 --work-dir /tmp/filters
 ```
 
+## 0.6.0: speed and threads (2026-12-22)
+
+64-CPU Linux host, default options, 0.5.2 release against 0.6.0; wall time and output size.
+
+| input | level | 0.5.2 | 0.6.0 | output |
+|---|---|---:|---:|---:|
+| five files, 1.3-2.6 MiB each | 1 / 3 / 5 | 3.7 / 47 / 434 s | 2.6 / 16 / 189 s | +0.8 / +0.1 / 0 % |
+| 32 MiB of mixed files | 1 / 3 / 5 | 43 / 360 / 1651 s | 4.9 / 20 / 760 s | +0.4 / +0.0 / 0 % |
+| 21 copies of 1 MiB | 1 / 3 / 5 | 0.7 / 5.0 / 60 s | 0.5 / 2.4 / 41 s | +103 / +98 / 0 % |
+
+**Very repetitive data compresses worse with automatic threads**: 64 MiB made of a 4 MiB
+block repeated 16 times gives 25.7 MB at level 3, against 3.3 MB with `--threads=1`
+(8 times larger). 128 MiB of mixed files costs +0.6 to +2.3 %. Full tables, memory use and
+method: [`docs/BENCHMARKS.md`](https://github.com/YadeWira/loly/blob/main/docs/BENCHMARKS.md).
+
 ## 0.5.0 measurements (2026-12-22)
 
 Measured on the 0.5.0 tree against 0.4.0 rebuilt from tag sources on the same host.

@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas and work items for **after 0.5.2**; not a compatibility promise. Full list and
+Ideas and work items for **after 0.6.0**; not a compatibility promise. Full list and
 details in [`docs/ROADMAP.md`](https://github.com/YadeWira/loly/blob/main/docs/ROADMAP.md).
 Only lolz **v22c4b** is in scope; older lolz versions and reading ytool `.ytp` are
 discarded / not planned.
@@ -20,6 +20,11 @@ discarded / not planned.
 4. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
    container/layer or future version).
+
+## Completed in 0.6.0 (2026-12-22)
+
+- One progress bar per file, sizes/ratio/time summaries, error advice; FreePascal 3.2.4.
+- Faster compression: automatic threads at levels 1-3, parallel candidate passes.
 
 ## Completed in 0.5.2 (2026-12-22)
 
