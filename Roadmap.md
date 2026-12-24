@@ -21,7 +21,7 @@ discarded / not planned.
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
    container/layer or future version).
 
-## Done, not yet released (in `main`)
+## Completed in 0.7.0 (2026-12-23)
 
 - ROLZ (`rt=1`): decoder, and the encoder option `loly a --rolz` (off by default).
 

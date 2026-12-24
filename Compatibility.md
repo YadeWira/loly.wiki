@@ -20,8 +20,7 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
   test streams (100 KB - 70 MB) that the original unpacker decodes, on Linux x64, linux-x86
   and windows-x64 decoder builds, and 7 `-dt0` streams it rejects. The Python reference
   decoder `tools/ref/lolz_refdec.py` was not part of the 0.5.0 verification.
-- Not decodable: `-lm` and `rt=2` streams (`rt=1`/ROLZ is decoded in `main`, not in
-  0.6.0 or older), and `-gm01/11/21` streams of 24-bit raw content that
+- Not decodable: `-lm` and `rt=2` streams (`rt=1`/ROLZ is decoded since 0.7.0, not in 0.6.0 or older), and `-gm01/11/21` streams of 24-bit raw content that
   the original unpacker also crashes on.
 - loly 0.5.0 streams: 130/130 encode jobs and 268 L4/L5 corpus streams were unpacked
   byte-exact by the original decoder. This output compatibility is **best-effort** within

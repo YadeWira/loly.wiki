@@ -137,7 +137,7 @@ unbounded allocation. `-dt0` type `0x3e` streams, which crash the original decod
 byte-exact in loly in the tests. Streams from the broken legacy option `-lm1..4` (and `rt=2`) are
 rejected cleanly. `rt=1` (ROLZ) streams are rejected by 0.6.0 and older; `main` decodes them.
 
-**What is `--rolz`?** (unreleased, in `main`) An optional second match type the v22c4b
+**What is `--rolz`?** (since 0.7.0) An optional second match type the v22c4b
 format has and the original unpacker decodes: a match named by its age among the recent
 positions that followed the same byte. It is off by default. It made text files about 1.4-2.7 % smaller and logs 3-7 % in our tests; executables and mixed data gain under 1 %.
 
