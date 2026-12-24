@@ -125,7 +125,7 @@ discarded / not planned.
 - **Verification follow-ups**: real `libsrep.so`/`srep.dll` runtime test, filter benchmark
   on larger real corpora, automated Windows 10/7/XP VM matrix.
 - **Container features**: solid follow-ups (the `a --solid` mode itself is done,
-  unreleased): encode blocks in parallel, one stream with parallel candidate passes for
+  released in 0.8.0): encode blocks in parallel, one stream with parallel candidate passes for
   large blocks, `t`/`list` selection; metadata beyond v3 (ACLs, special files, absolute/escaping
   symlink policy); mixed-filter entries if useful; size/age/content-based selection.
 - **Encoder tuning**: extra literal models, exposed model-context knobs,
