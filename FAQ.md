@@ -101,8 +101,12 @@ names; symlinks/special files are skipped with warnings. 0.4.0 adds opt-in **v3
 metadata** (`--metadata=basic|full`: mtime+ns, rwx/sticky modes, POSIX uid/gid, hardlink
 groups, validated relative symlinks, `user.*` xattrs; Windows subset; `x --no-metadata`
 to suppress restoring), `--include`/`--exclude` entry-selection globs, split volumes and
-`--clean-temps` cleanup of stale staging dirs. There is still no solid/whole-container
-mode, and ACLs/special files/absolute symlinks are not stored.
+`--clean-temps` cleanup of stale staging dirs. ACLs/special files/absolute symlinks are
+not stored.
+
+**Can similar files share data (solid mode)?** Since 0.8.0: `loly a --solid folder` packs
+files into blocks that share one stream (default 64 MiB). For many similar files the
+container can be several times smaller; unrelated files gain little. See [[Container]].
 
 **Does loly support pipes/split volumes?**
 Yes since 0.4.0. Input `-` is stdin (spooled to a private temp) for `a`/`x`/`t`/`info`/

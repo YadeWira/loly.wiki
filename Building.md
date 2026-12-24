@@ -1,5 +1,7 @@
 # Building
 
+**macOS support is theoretical and untested**; releases do not wait for the macOS CI job.
+
 ## Requirements
 
 - **FreePascal 3.2.4** (`tools/toolchain/setup_fpc.sh` installs it from the official downloads) and **GCC** (or Clang) with `make`.

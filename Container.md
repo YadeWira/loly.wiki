@@ -12,7 +12,8 @@ v22c4b streams.
 - Header (32 bytes): magic `"LOLYCTN\x1a"`, version, flags, header size. `x`/`t`/`info`/
   `list` detect it by content magic, not by extension.
 - Payload: each regular file is an independent, complete v22c4b stream; streams do not
-  overlap. Directory entries preserve empty directories. No solid mode yet.
+  overlap. Directory entries preserve empty directories. The exception is the opt-in solid
+  layout below.
 - Manifest (at `manifest_offset`): version, entry count, encoder options, strict flag/
   reserved checks, manifest header, then entries and trailer (`LLYCEOF2` for v2; v3 uses
   `LLYCEOF3`, 96-byte header); manifest SHA-256. Version 1 (`LLYCEOF1`) remains
@@ -44,7 +45,14 @@ v22c4b streams.
   and empty dirs, skips symlinks and special files with a `WARNING:` by default (never
   follows/stores them; `full` on Unix stores safe relative symlinks), and uses per-entry
   v22c4b streams via the normal C codec ABI/options.
-- Entry selection (`a` only): repeatable `--include=GLOB`/`--exclude=GLOB`; case-sensitive
+- **Solid containers** (0.8.0): `a --solid[=SIZE]` writes format version 4, where
+  files ordered by extension and name share one stream per block of at most `SIZE`
+  original bytes (default 64M, 64K..1G; a larger file gets its own block; OSREP/SREP
+  run once per block). Much smaller for sets of similar files, little gain otherwise;
+  reading one file decodes its block up to it, damage costs the block. One thread unless
+  `-th` is given (large mixed data then takes longer to compress than without `--solid`). loly 0.7.0 and older refuse version 4. Without `--solid` containers
+  are unchanged. Format: `docs/CONTAINER.md`.
+- Entry selection (`a`; also `x` since 0.8.0): repeatable `--include=GLOB`/`--exclude=GLOB`; case-sensitive
   full normalized relative paths, `*` crosses `/`, `?` matches one UTF-8 char, other bytes
   literal; excludes win and prune whole subtrees, excluded entries are silent; includes
   keep ancestor dirs and matching dirs; a selection that removes everything yields a valid
@@ -71,8 +79,8 @@ v22c4b streams.
   `t` verifies every stream, filter inverse, metadata and size/SHA-256 without writing;
   dry-run, `--max-output`, `--threads`, encoder options and `--stats` are supported.
 - Not stored: ACLs, special files, absolute/escaping symlinks, atime/ctime/birthtime,
-  non-`user.*` xattrs; no solid/whole-container mode; filters are one per container (no
-  mixed filters per entry); each entry remains an independent v22c4b stream. `--clean-temps`
+  non-`user.*` xattrs; filters are one per container (no
+  mixed filters per entry). `--clean-temps`
   covers stale container staging directories as well as temp files (Windows attributes/
   reparse points handled gracefully). Progress/cancellation covers `read+hash`, OSREP
   passes (`pass 1/3..3/3` for m6, `p/1` for v6), `unfilter osrep` + `sha256`; external

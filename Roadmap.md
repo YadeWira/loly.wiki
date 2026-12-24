@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas and work items for **after 0.7.0**; not a compatibility promise. Full list and
+Ideas and work items for **after 0.8.0**; not a compatibility promise. Full list and
 details in [`docs/ROADMAP.md`](https://github.com/YadeWira/loly/blob/main/docs/ROADMAP.md).
 Only lolz **v22c4b** is in scope; older lolz versions and reading ytool `.ytp` are
 discarded / not planned.
@@ -14,12 +14,16 @@ discarded / not planned.
    model-context knobs, special-model price-optimal selection, detector segmentation/
    width tuning, further ldmf/level presets; decoder memory/cache tuning and extra
    fuzz/sanitizer campaigns.
-3. **Hard:** optional container solid/whole-container mode; multithreaded decoder and
+3. **Hard:** multithreaded decoder and
    SIMD/assembly hot paths beyond the 0.3.0 C fast paths; automated Windows 7/10/XP VM matrix
    and FreeArc/unarc integration tests.
 4. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
    container/layer or future version).
+
+## Completed in 0.8.0 (2026-12-24)
+
+- Solid containers, `x --include/--exclude`, encoder ratio tuning for raw/image/audio data.
 
 ## Completed in 0.7.0 (2026-12-23)
 
@@ -120,8 +124,9 @@ discarded / not planned.
 
 - **Verification follow-ups**: real `libsrep.so`/`srep.dll` runtime test, filter benchmark
   on larger real corpora, automated Windows 10/7/XP VM matrix.
-- **Container features**: optional solid/whole-container dedup mode (currently per-entry
-  independent streams only); metadata beyond v3 (ACLs, special files, absolute/escaping
+- **Container features**: solid follow-ups (the `a --solid` mode itself is done,
+  unreleased): encode blocks in parallel, one stream with parallel candidate passes for
+  large blocks, `t`/`list` selection; metadata beyond v3 (ACLs, special files, absolute/escaping
   symlink policy); mixed-filter entries if useful; size/age/content-based selection.
 - **Encoder tuning**: extra literal models, exposed model-context knobs,
   special-model price-optimal token selection, detector segmentation/width estimation,

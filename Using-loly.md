@@ -32,7 +32,7 @@ C/Pascal library. `0.3.0` added live progress, folders/`.llyc` containers and op
 OSREP/SREP dedup filters inside containers. `0.2.0` added the encoder, legacy compat and
 six binary targets; `0.1.0` was the decoder-only milestone. Decoder-only binaries
 (`*-decoder`) provide `x`/`t`/`info`/`list`/`selftest`/`compat unpack` (including `.llyc`
-v1/v2/v3, split-volume reading and embedded-OSREP v7/v6 decode) and refuse `a`, `bench`
+v1/v2/v3 (v4 solid since the next release), split-volume reading and embedded-OSREP v7/v6 decode) and refuse `a`, `bench`
 and `compat pack` with exit 1.
 
 ## Names, formats and streams
@@ -93,7 +93,10 @@ and `compat pack` with exit 1.
   dirs, plus system temp for stdin/stdout runs), `-n/--dry-run`, `-q/--quiet`, `--stats`,
   `--json`, `--`.
 - Split: `--split=SIZE` (`a` only; binary K/M/G suffixes; 1 KiB..1 TiB).
-- Container selection (`a` only): repeatable `--include=GLOB`, `--exclude=GLOB`
+- Solid containers (`a`, since 0.8.0, off by default): `--solid[=SIZE]` compresses files
+  together in blocks (default 64M); see [[Container]].
+- Container selection (`a`; `x` too since 0.8.0, to extract part of a
+  container): repeatable `--include=GLOB`, `--exclude=GLOB`
   (case-sensitive full relative path; `*` crosses `/`; `?` one UTF-8 char; other bytes
   literal; excludes win; selection on an unfiltered raw file is exit 2).
 - Metadata: `--metadata=none|basic|full` (`a`; `x` only accepts `none`) and
