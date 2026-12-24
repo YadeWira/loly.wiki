@@ -29,7 +29,7 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
 - **Containers/filters (`.llyc`, 0.3.0; v3 metadata and split volumes in 0.4.0)** are
   loly's own container/layer; original lolz reads only the raw v22c4b streams inside, not
   `.llyc` containers. Filters (`osrep`/`srep`) live only in container entries; raw
-  `.lly`/`.loly`/`.lolz` streams stay pure v22c4b. Embedded OSREP 0.0.23 is vendored MIT
+  `.lly`/`.loly`/`.lolz` streams stay pure v22c4b. Embedded OSREP 0.1.3 is vendored MIT
   (`contrib/osrep/`; v7/`-m6` and v6 `m0..m5`/`mx`); SREP is proprietary, not bundled, and
   decoding a SREP-filtered container needs the external SREP executable or shared library
   driver (`libsrep.so`/`srep.dll`; real `libsrep` runtime unverified). Split volumes are

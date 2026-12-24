@@ -43,7 +43,7 @@ are not reproduced; improvements are welcome.
 **Why FreePascal + C?**
 FreePascal is the safety layer (argument parsing, paths, bounds, atomic I/O, cleanup,
 messages); C holds the speed-critical codec hot paths behind a stable ABI (`src/c/loly_dec.h`,
-public header `src/c/loly.h`). No external dynamic libraries. OSREP 0.0.23 (MIT) is
+public header `src/c/loly.h`). No external dynamic libraries. OSREP 0.1.3 (MIT) is
 vendored under `contrib/osrep/` and linked in-process; optional SREP is an external
 executable or shared library driver only.
 
@@ -83,7 +83,7 @@ loly output stays valid v22c4b and original-decoder acceptance is best-effort (n
 promised forever).
 
 **What are the OSREP/SREP filters? Can SREP streams be decoded without SREP?**
-Inside `.llyc` containers only, `loly a --osrep[=PARAMS]` runs embedded OSREP 0.0.23
+Inside `.llyc` containers only, `loly a --osrep[=PARAMS]` runs embedded OSREP 0.1.3
 (MIT; `.osr` v7/`-m6` default plus v6 `m0..m5`/`mx` modes and params, in-process; full
 and decoder-only builds decode both without an external binary). `loly a --srep[=PARAMS]`
 uses an external SREP driver: executable (`--srep-path` or libraries then executables

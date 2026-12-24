@@ -8,7 +8,7 @@
 | `src/c/loly_dec.c` | decoder/inspect ABI entry points, streaming reader, orchestration (`src/c/lolz_*` modules below) |
 | `src/c/loly_enc.c` | encoder ABI entry points and orchestration |
 | `src/c/loly_dec_only.c` | decoder-only build stub for `loly_encode` (returns not implemented), excluded from full builds |
-| `contrib/osrep/` | vendored MIT OSREP 0.0.23 units/objects (v7 `-m6` and v6 `m0..m5`; `LICENSE`, `VERSION`, attribution) linked into full/decoder-only builds |
+| `contrib/osrep/` | vendored MIT OSREP 0.1.3 units/objects (v7 `-m6` and v6 `m0..m5`; `LICENSE`, `VERSION`, attribution) linked into full/decoder-only builds |
 | `src/c/lolz_common.{c,h}` | input readers (BUFFER/FD/FILE*/PATH), sink writer, error/struct helpers |
 | `src/c/lolz_framing.{c,h}` | 9-byte settings header, block/stream framing |
 | `src/c/lolz_rans.{c,h}`, `lolz_enc_rans.{c,h}` | adaptive rANS decoder/encoder primitives |

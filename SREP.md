@@ -44,7 +44,7 @@ loly x/t --srep-path=PATH CONTAINER...
 
 ## Embedded OSREP (MIT, bundled)
 
-- Vendor copy: **OSREP 0.0.23**, MIT, under `contrib/osrep/` (units + freestanding C objects
+- Vendor copy: **OSREP 0.1.3**, MIT, under `contrib/osrep/` (units + freestanding C objects
   for Linux/Windows x86/x64 + arm64, `LICENSE`, `VERSION`, `README.md` attribution; copied
   from ytool's embeddable `-m6` unit package, upstream `omega-srep`).
 - Default keeps `osrep_m6.pas` (`OsrepM6Encode`/`OsrepM6OrigSize`/`OsrepM6Decode`), `.osr`
@@ -57,7 +57,7 @@ loly x/t --srep-path=PATH CONTAINER...
   v7 and v6).
 - Memory based; OSREP search single-threaded in m6 (`--threads` applies to loly stages; v6
   `threads` param controls per-block encoder workers). Filter version recorded as
-  `OSREP 0.0.23`; params stored canonically; OSREP checks CRC/VHASH and loly checks
+  `OSREP 0.1.3`; params stored canonically; OSREP checks CRC/VHASH and loly checks
   original size + SHA-256.
 
 ## External SREP (proprietary, not bundled)

@@ -16,7 +16,7 @@
 - Reproducible-build checks need POSIX tools (`sha256sum`, `cmp`, `tar`, `gzip`, `zip`)
   and, for the default Linux+Windows x64 check, the Win64 toolchain. Default
   `SOURCE_DATE_EPOCH=1797811200` (`2026-12-21T00:00:00Z`).
-- OSREP 0.0.23 (MIT) is vendored under `contrib/osrep/` (Pascal units + target helper
+- OSREP 0.1.3 (MIT) is vendored under `contrib/osrep/` (Pascal units + target helper
   objects); all full and decoder-only targets link it in-process, no external runtime
   library.
 

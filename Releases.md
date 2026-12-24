@@ -5,6 +5,7 @@ tag.
 
 | version | date | highlights |
 |---|---|---|
+| [v0.8.2](https://github.com/YadeWira/loly/releases/tag/v0.8.2) | 2026-12-24 | **Speed.** `t`, `x` and `a --verify` of --osrep/--srep containers are many times faster on large files (512 MiB extraction: about 800 s to 21 s); OSREP 0.1.3 encodes on several threads with unchanged streams; the progress line names the filter at work. |
 | [v0.8.1](https://github.com/YadeWira/loly/releases/tag/v0.8.1) | 2026-12-24 | **Fix.** `x -f` no longer replaces a file with a folder (0.8.0 and older could delete the original next to its container); containers made from one file extract as that file. See `NEWS`. |
 | [v0.8.0](https://github.com/YadeWira/loly/releases/tag/v0.8.0) | 2026-12-24 | **Solid containers and better ratio.** `a --solid` shares one stream per block (much smaller for many similar files; loly 0.7.0 and older refuse it), `x --include/--exclude`, and images, PCM audio, music and executables compress smaller (same stream format). macOS support is theoretical and untested. See `NEWS`. |
 | [v0.7.0](https://github.com/YadeWira/loly/releases/tag/v0.7.0) | 2026-12-23 | **ROLZ.** `loly` decodes ROLZ streams (`rt=1`) and adds the opt-in `loly a --rolz`: text about 1.4-2.7 % smaller, logs/SQL/CSV 3-7 %, slower to compress and decompress; the original v22c4b unpacker reads them, loly 0.6.0 and older do not. Output without `--rolz` is unchanged. See `NEWS`. |

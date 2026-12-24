@@ -17,8 +17,8 @@ build 2018-12-30). The project appears abandoned by its creator (not confirmed) 
 Windows binaries remain;
 loly keeps lolz streams readable **and writable** on current systems with an independent
 implementation in **FreePascal + C** (FreePascal for the safety-critical layer, C for codec
-hot paths). No external dynamic libraries; OSREP 0.0.23 (MIT) is vendored in
-`contrib/osrep/`. Version **0.8.1** (one-file containers extract as files, safer -f; 0.8.0: solid containers, better ratio for images/audio/executables; macOS support theoretical; 0.7.0: opt-in `--rolz` and ROLZ decoding; 0.6.0: faster compression with automatic threads at levels 1-3, one progress bar per file, clearer messages, built with FreePascal 3.2.4; 0.5.2 limited extraction by free disk space instead of 256 MiB, short options; 0.5.1 brought the Windows XP x86 decoder and non-ASCII names on Windows; 0.5.0 brought
+hot paths). No external dynamic libraries; OSREP 0.1.3 (MIT) is vendored in
+`contrib/osrep/`. Version **0.8.2** (much faster filtered containers, OSREP 0.1.3; 0.8.1: one-file containers extract as files, safer -f; 0.8.0: solid containers, better ratio for images/audio/executables; macOS support theoretical; 0.7.0: opt-in `--rolz` and ROLZ decoding; 0.6.0: faster compression with automatic threads at levels 1-3, one progress bar per file, clearer messages, built with FreePascal 3.2.4; 0.5.2 limited extraction by free disk space instead of 256 MiB, short options; 0.5.1 brought the Windows XP x86 decoder and non-ASCII names on Windows; 0.5.0 brought
 decoder/encoder correctness fixes, smaller L4/L5 output and a default of one thread) is
 released with prebuilt Linux/Windows binaries; loly writes new compressed files with the
 default **`.lly`** extension (`.loly` alias), while original **`.lolz`** streams remain
@@ -69,7 +69,7 @@ Since 0.6.0 the default is automatic threads at levels 1-3 (at least 8 MiB of in
   filter/include/metadata stdin options rejected (exit 2); Windows binary pipes; public
   C/Pascal library (`src/c/loly.h`, `docs/API.md`, `make lib`/`lib-linux-x64-decoder`,
   examples, 19 API checks, ABI 2, no stream checksum).
-- **OSREP/SREP (WP43 + 0.3.1):** OSREP 0.0.23 keeps v7/`-m6` default and adds v6
+- **OSREP/SREP (WP43 + 0.3.1):** OSREP (0.1.3 since 0.8.2) keeps v7/`-m6` default and adds v6
   `m0..m5`/`mx` modes plus `minlen/block/digest/stride/chain/threads/seed/dup` (strict
   validation, decode caps, decoder-only decode, progress/cancel hooks); SREP shared-library
   driver (`libsrep.so`/`.so.*`/`.dylib`/`srep.dll`, `srep_run`/`srep_version`), path suffix
