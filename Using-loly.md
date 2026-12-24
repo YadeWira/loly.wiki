@@ -101,6 +101,9 @@ and `compat pack` with exit 1.
 - Encoder parameters (`a`): `--level=1..5`, `--dict=SIZE`, `--block-size=SIZE`,
   `--lmode=0|1`, `--parser-paths`, `--ldmf=on|off`, `--ldmf-min-len`,
   `--ldmf-memory`, `--ldmf-parser`, `--detect=on|off`, `--oh`, `--os`, `--fba`, `--fbb`.
+- `--rolz` (`a` only; unreleased, in `main`, off by default): an extra match type (ROLZ,
+  header `rt=1`). It made text files about 1.4-2.7 % smaller and logs 3-7 % in our tests; executables and mixed data gain under 1 %. Decoding needs more time and up to 56 MiB more memory per stream.
+  The original unpacker reads these streams; loly 0.6.0 and older do not.
 - Container filters (`a` only, mutually exclusive): `--osrep[=PARAMS]` (embedded MIT OSREP
   0.0.23; v7/`-m6` default `minlen=512,align=16,block=8M,digest=off`; v6 modes
   `mode=m0..m5`/`mx` with `minlen/block/digest/stride/chain/threads/seed/dup`),

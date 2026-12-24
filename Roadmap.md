@@ -1,6 +1,6 @@
 # Roadmap
 
-Ideas and work items for **after 0.6.0**; not a compatibility promise. Full list and
+Ideas and work items for **after 0.7.0**; not a compatibility promise. Full list and
 details in [`docs/ROADMAP.md`](https://github.com/YadeWira/loly/blob/main/docs/ROADMAP.md).
 Only lolz **v22c4b** is in scope; older lolz versions and reading ytool `.ytp` are
 discarded / not planned.
@@ -20,6 +20,10 @@ discarded / not planned.
 4. **Hardest / last:** Windows CLS transfer worker (`named events/mappings`), optional
    32-bit `cls-lolz.dll` (`ClsMain`), and optional non-v22c4b extensions (separate
    container/layer or future version).
+
+## Done, not yet released (in `main`)
+
+- ROLZ (`rt=1`): decoder, and the encoder option `loly a --rolz` (off by default).
 
 ## Completed in 0.6.0 (2026-12-22)
 

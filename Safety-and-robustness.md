@@ -33,7 +33,7 @@ counts and reports `LOLY_ERR_FILE` with a message instead of trusting the stream
   stdin/stdout runs; Windows checks attributes/reparse points and PID liveness only).
 - **No reproduction of original defects**: on malformed input the original decoder can
   page-fault, hang, return garbage or exit 0 with 0 bytes; `loly` instead returns a clean
-  error (exit 1) with no partial output. `-lm1..4` and `-rt1` streams are rejected cleanly;
+  error (exit 1) with no partial output. `-lm1..4` and `rt=2` streams are rejected cleanly;
   `-dt0` streams (which crash the original decoder) decoded byte-exact in the tests.
 - **Hardening**: C code compiles with `-std=c99 -Wall -Wextra -Wpedantic -Wshadow
   -Wstrict-prototypes -Wmissing-prototypes`; no mutable global state; decodes are

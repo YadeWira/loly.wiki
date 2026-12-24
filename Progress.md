@@ -1,6 +1,6 @@
 # Progress
 
-Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-23, release 0.6.0).
+Status of the reconstruction of **lolz v22c4b** (last update: 2026-12-23, release 0.7.0).
 
 0.6.0 (2026-12-23) replaces the progress display with one bar per file, adds sizes, ratio and time to success lines and advice to some errors, and requires FreePascal 3.2.4; stream formats are unchanged. It also makes compression faster: `loly a` uses automatic threads at levels 1-3 (one stream per 8 MiB of input) and one stream at 4-5, so very repetitive data of 16 MiB or more can compress several times worse at levels 1-3 (`--threads=1` restores the ratio). See [[Benchmarks]] and [[Testing]].
 
@@ -54,9 +54,11 @@ earlier releases and did not catch the 0.5.0 fixes.
 
 ### Known limits (not reproduced bugs)
 
-- Streams produced with broken/legacy options `-lm1..4` and `-rt1` are rejected cleanly
-  instead of decoded: the original decoder crashes or hangs on them; the committed corpus
-  marks those fixtures `safe`.
+- Streams produced with the legacy options `-lm1..4` (and `rt=2`) are rejected cleanly
+  instead of decoded; the committed corpus marks those fixtures `safe`.
+- 0.7.0: ROLZ (`rt=1`) streams are decoded, and `loly a --rolz` writes
+  them (off by default). The original unpacker reads them; its packer accepts `-rt1` but
+  was never seen to write a ROLZ token.
 - `-dt0` streams (pseudo-type `0x3e`) **do decode byte-exact** here, although the original
   decoder page-faults on them (the packer encodes them with the fixed `0x0f` context row).
 - Float chunk types 32–36 (states 9–13, `-dtf1`) are emitted by the packer; loly up to 0.4.0
