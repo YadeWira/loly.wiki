@@ -24,9 +24,6 @@ stream hashes, pack options, source, feature tags and expectation:
 - `safe`: clean failure or exact output (used for `-lm1..4`/`-rt1`, which crash/hang the
   original decoder).
 
-The same harness runs the Python reference decoder:
-`tests/run_diff.sh -- python3 -I tools/ref/lolz_refdec.py`.
-
 **Coverage**: sizes 0/1/2/15/16/63/64/100/4K/16K/64K/2M+/6M/16M+/21M; zeros/repeat/text/
 random/structured/PE/ELF/mixed/raw 8-16-24-32/DXT1/DXT3/DXT5; options `-mt*`, `-mtt0/1`,
 `-mtb`, `-ldmf0/1` with `-ldl/-lde/-ldc`, `-dt0/1`, `-cm0/1`, `-dmXY`, `-gmXY`, `-lm`, `-pc`,
@@ -45,7 +42,8 @@ tests/encode/run_encode_diff.sh --no-oracle --quick
 ```
 
 Encodes each input with `build/loly a -q -f -o <out> <in>` (or a custom template), decodes
-the result with the original oracle, `loly x` and `lolz_refdec.py`, compares byte-exact and
+the result with the original oracle and `loly x` (plus an external Python decoder if one is
+given with `--refdec`), compares byte-exact and
 reports stream size/ratio/overhead/timings in a JSON report. `WARN` marks cases where only
 the original decoder fails (e.g. `-dt0` type `0x3e`, known original defect).
 See `docs/encode-testing.md`.
@@ -117,29 +115,15 @@ verification and platform results are in `docs/PLATFORMS.md`.
 - `tests/extra/feature_probes.py` — 88 deterministic feature-gap probes (block boundaries,
   mtt0/mtt1 cases, ldmf thresholds, `dtw`, DXT3/DXT5/DXT1 selectors, `gmXY`, `pc`, etc.).
 - `tests/extra/encode_fuzz.py` — encoder differential/robustness fuzz (random inputs and
-  option combinations, `loly`/refdec/oracle roundtrips, determinism, temp cleanup, CLI).
+  option combinations, `loly`/oracle roundtrips, determinism, temp cleanup, CLI).
 
-Results and repros are logged in `docs/re/fuzz-notes.md`. The `-dt0 -pc3/-pc4` row bug and
+The `-dt0 -pc3/-pc4` row bug and
 the DXT5 `dmY=4` cost bug were both found by these tools and fixed.
-
-## Python references
-
-- `tools/ref/lolz_refdec.py in.lolz out.bin` — validated against 112 core + 17 large +
-  23 WP3 samples + 44 DXT + 24 raw `gm` cases.
-- `tools/ref/lolz_refenc.py in.bin out.lolz [--cm 0|1] [--no-lz] [--dict F] ...` — 28/28
-  refdec and 30/30 original decoder exactness in validation runs.
-- `tools/ref/lolz_refenc_models.py in.bin out.lolz --type 1..7,12..15 --aux N ...` —
-  special-model encoder prototype: 109/109 refdec and 33/33 original-oracle cases exact.
-- `tools/ref/lolz_refenc_opt.py` — optimal/lazy parser prototype: 28/28 fixtures +
-  40/40 bench + 19/19 oracle exact.
-- `tools/ref/lolz_refenc_ldmf.py` — ldmf encoder prototype: 12/12 streams on refdec and
-  original oracle (24/24); 21 MiB repeat 1,054,104 B vs original 1,054,527 B.
 
 ## CLI, API and tables
 
 ```sh
 make check                                  # 503 CLI + 828 container + 521 srep + 19 API checks on merged 0.4.0
-python3 -I tools/tables/verify.py           # regenerate tables and validate checksums/compile
 ./build/loly selftest                       # 91 checks
 ```
 

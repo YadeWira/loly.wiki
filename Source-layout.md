@@ -19,12 +19,10 @@
 | `src/c/lolz_enc_models.{c,h}` | C special-model/detection encoder |
 | `src/c/lolz_enc_parser.{c,h}` | C optimal/lazy parser with exact pre-update price model |
 | `src/c/lolz_enc_ldmf.{c,h}` | C ldmf blob/span encoder |
-| `src/c/lolz_tables.{c,h}` | **generated** static tables (do not edit; regenerate with `tools/tables/extract_tables.py`) |
+| `src/c/lolz_tables.{c,h}` | **generated** static tables (do not edit) |
 | `src/c/lolz_port.h` | portable OS glue (mutex/thread/CPU count/monotonic clock for POSIX and Win64) |
 | `src/c/README.md` | module map, ABI contract, build conventions |
 | `examples/` | `loly_c_api_demo.c` and `loly_pascal_demo.pas` (built by `make examples`) |
-| `tools/ref/` | Python reference decoder `lolz_refdec.py`; encoder prototypes `lolz_refenc.py`, `lolz_refenc_models.py`, `lolz_refenc_opt.py`, `lolz_refenc_ldmf.py`; notes in `docs/re/refenc-*-notes.md` |
-| `tools/tables/` | table extractor, manifest, verifier |
 | `tools/bench/` | `compare_lolz.py`/`compare_lolz.sh` codec benchmark suite and `bench_filters.py` OSREP/SREP filter benchmark |
 | `tools/compat/` | legacy CLI/CLS.ini/arc.ini translator, wrappers, CLS protocol mock |
 | `tools/oracle/` | Wine oracle wrapper for the original binaries |
@@ -41,7 +39,7 @@
 | `docs/CLI.md` | CLI specification (streams, split, metadata, filters, JSON, exits) |
 | `docs/PROJECT.md` | project context, decisions, rules, status |
 | `docs/API.md` | public C/Pascal library contract, examples, limits |
-| `docs/re/` | reverse-engineering reports (see [[Reverse engineering|Reverse-engineering]]) |
+| `docs/FORMAT.md` | stream format description |
 | `docs/BENCHMARKS.md` | benchmark methodology and current numbers (35-case campaign) |
 | `docs/FILTERS-BENCH.md` | raw `.lly` vs OSREP/SREP `.llyc` benchmark (34 cases) |
 | `docs/PLATFORMS.md` | platform matrix, static/repro builds, CI matrix, Wine results, limitations |

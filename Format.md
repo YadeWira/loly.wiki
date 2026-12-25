@@ -6,14 +6,7 @@ names, CRC or metadata. Only the **v22c4b** format is implemented; the original 
 are mutually incompatible (see [[Reverse engineering|Reverse-engineering]]).
 
 The reference specification lives in the repo, not on this wiki:
-
-- [`docs/re/stream-format.md`](https://github.com/YadeWira/loly/blob/main/docs/re/stream-format.md) — framing, settings header, records
-- [`docs/re/entropy.md`](https://github.com/YadeWira/loly/blob/main/docs/re/entropy.md) — rANS coder and models
-- [`docs/re/lz-core.md`](https://github.com/YadeWira/loly/blob/main/docs/re/lz-core.md) — LZ token grammar
-- [`docs/re/detect-models.md`](https://github.com/YadeWira/loly/blob/main/docs/re/detect-models.md) — detection and special models
-- [`docs/re/ldmf-blocks.md`](https://github.com/YadeWira/loly/blob/main/docs/re/ldmf-blocks.md) — ldmf and block/thread framing
-- [`docs/re/encoder-options.md`](https://github.com/YadeWira/loly/blob/main/docs/re/encoder-options.md) and [`encoder-core.md`](https://github.com/YadeWira/loly/blob/main/docs/re/encoder-core.md) — packer side
-- [`docs/re/refdec-notes.md`](https://github.com/YadeWira/loly/blob/main/docs/re/refdec-notes.md) and [`fuzz-notes.md`](https://github.com/YadeWira/loly/blob/main/docs/re/fuzz-notes.md) — corrections found during implementation
+[`docs/FORMAT.md`](https://github.com/YadeWira/loly/blob/main/docs/FORMAT.md).
 
 ## Stream layout
 

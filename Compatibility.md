@@ -19,7 +19,7 @@ with the original command lines and FreeArc/unarc/Inno Setup tooling.
 - Original v22c4b streams, regardless of file extension: 0.5.0 decoded byte-exact all 50
   test streams (100 KB - 70 MB) that the original unpacker decodes, on Linux x64, linux-x86
   and windows-x64 decoder builds, and 7 `-dt0` streams it rejects. The Python reference
-  decoder `tools/ref/lolz_refdec.py` was not part of the 0.5.0 verification.
+  decoder used during development was not part of the 0.5.0 verification.
 - Not decodable: `-lm` and `rt=2` streams (`rt=1`/ROLZ is decoded since 0.7.0, not in 0.6.0 or older), and `-gm01/11/21` streams of 24-bit raw content that
   the original unpacker also crashes on.
 - loly 0.5.0 streams: 130/130 encode jobs and 268 L4/L5 corpus streams were unpacked
@@ -83,7 +83,7 @@ The original `cls-lolz.dll` (32-bit CLS v0.10 bridge) launches
 and mappings (`IOEvent_`, `IOCompleteEvent_`, `IO_MapFile_`,
 `Global\Read_MapFile_`, `Global\Write_MapFile_`) using a 3-command handshake
 (read request / output offer / finish) and 4-slot ring buffers. The full protocol is in
-`docs/re/x86-and-cls.md` and `docs/compat.md`.
+`docs/compat.md`.
 
 `tools/compat/cls_protocol_mock.py` simulates that protocol on Linux against a real
 `loly x` worker (51 checks pass: handshake, chunking, ring, callbacks, suffix probing,

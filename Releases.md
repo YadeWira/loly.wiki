@@ -139,8 +139,8 @@ streams (the author says `-rt`/`-lm` do not work,
   `0x3F` fallback with rollback, multi-block/multi-chunk, `mtt0`/`mtt1` framing, level
   presets 1..5 and `--dict`/`--block-size`/`--parser-paths`/`--lmode`. Results: 71/71
   full encode corpus (8.51 MB → 1.83 MB, ratio 0.2152), 20/20 quick with original oracle.
-- Python reference encoder (`tools/ref/lolz_refenc.py`): 28/28 refdec, 30/30 original decoder.
-- Python special-model encoder prototype (`tools/ref/lolz_refenc_models.py`): detection
+- Python reference encoder: 28/28 refdec, 30/30 original decoder.
+- Python special-model encoder prototype: detection
   types 1..7 and 12..15 (DXT1/3/5, raw 8/16/24/32, o1) with 109/109 refdec and 33/33
   original-oracle streams, matching or beating the original on synthetic raw/DXT data.
 - **C special-model/detection encoder** (`lolz_enc_models.{c,h}`, Wave 7): DXT1/3/5, raw
@@ -149,7 +149,7 @@ streams (the author says `-rt`/`-lm` do not work,
   quick with original oracle 20/20 (ratio 0.7099); `dxt1_32k` 6015 → 1458, `raw16_32k`
   21145 → 435, `raw24_48k` 34733 → 844, `raw32_64k` 40316 → 643, `structured_64k` 3521 →
   2393; text/mixed/random unchanged.
-- **Python optimal/lazy parser prototype** (`tools/ref/lolz_refenc_opt.py`, Wave 7): exact
+- **Python optimal/lazy parser prototype** (Wave 7): exact
   pre-update price model, bounded-lookahead DP (`--tt/--oh/--os`), matchfinder options;
   text64k 17,777 → 16,392 (-7.8 %), mixed64k 16,167 → 15,802, exe16k 1,391 → 1,357;
   28/28 fixtures + 40/40 bench streams + 19/19 oracle exact.
@@ -160,14 +160,12 @@ streams (the author says `-rt`/`-lm` do not work,
   `--parser-paths/--oh/--os/--fba/--fbb`, level presets 1..5. Full encode corpus ratio
   **0.1854** (1,577,989 B from 1,579,987), quick oracle ratio **0.7088**; text category
   −5.92 %, exe −2.43 %, 0 regressions.
-- **Python ldmf encoder prototype** (`tools/ref/lolz_refenc_ldmf.py`, Wave 8): inverse ldmf
+- **Python ldmf encoder prototype** (Wave 8): inverse ldmf
   blob encoder, no-match blobs byte-identical to the original packer (14/14), active
   long-distance matches validated on 12 streams / 24 decoder checks; 21 MiB repeat
   1,054,104 B vs original 1,054,527 B and ldmf0 2,102,569 B.
 - Encoder verification harness (`tests/encode/`), fuzz/robustness tools (`tests/extra/`),
-  `docs/re/encoder-core.md`, `docs/re/refenc-notes.md`, `docs/re/refenc-models-notes.md`,
-  `docs/re/refenc-parser-notes.md`, `docs/re/refenc-ldmf-notes.md`,
-  `docs/re/encode-fuzz-notes.md`, fixes to `refdec` (`-dt0` type 0x3e row) and DXT5
+  development notes, fixes to `refdec` (`-dt0` type 0x3e row) and DXT5
   `dmY=4` cost in the C decoder, `oracle.sh` absolute-path support.
 - **C ldmf encoder** (`lolz_enc_ldmf.{c,h}`, Wave 9): inverse blobs, `f1..f4`, regular +
   flush descriptors, `--ldmf=on/off/min-len/memory/parser`, per-thread blob framing,
@@ -192,8 +190,7 @@ streams (the author says `-rt`/`-lm` do not work,
   `mtt1` parallel independent blocks; auto = min(CPUs,16,len/2MiB); deterministic;
   progress/cancel; ASan/UBSan/TSan clean). Quick oracle 20/20 ratio 0.7090, full 71/71
   0.1855; `--threads 4` quick 0.7183 (mtt0 model-reset tradeoff), full 0.1957.
-- **Wave 11 audit/benchmarks (pre-0.2.0)**: final audit `docs/re/final-audit-0.2.0.md`
-  (all suites pass; metadata/hygiene blockers fixed: version 0.2.0, NEWS, wrapper
+- **Wave 11 audit/benchmarks (pre-0.2.0)**: final audit (all suites pass; metadata/hygiene blockers fixed: version 0.2.0, NEWS, wrapper
   unignore); refreshed 35-case benchmarks (`docs/BENCHMARKS.md`, 245/245 loly streams
   exact, 49/49 original-decoder acceptance); `--threads=0` accepted as auto.
 - **Cross-platform binaries and release 0.2.0** (Wave 12): Windows x64 native port

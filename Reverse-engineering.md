@@ -32,30 +32,11 @@ the author's project tree). `loly` never ships or requires them at runtime; they
 as an **oracle** under Wine (and the Windows VMs) during development and verification.
 `tools/oracle/oracle.sh` wraps pack/unpack calls.
 
-## Artifacts and reports
+## Format description
 
-All findings are in [`docs/re/`](https://github.com/YadeWira/loly/tree/main/docs/re):
-
-| report | contents |
-|---|---|
-| `decoder-map.md` | entry/main, CLI, CLS transfer mode, 9-byte header parser, primitive addresses, static tables |
-| `x86-and-cls.md` | x86 vs x64 comparison, CLS v0.10 bridge protocol, `CLS.ini` options, ldmf temp files |
-| `stream-format.md` | empirical framing/header matrix, records, blocks, validation behavior |
-| `encoder-options.md` | packer CLI parsing, config struct, header emission, detection controls, encoder outline |
-| `entropy.md` | full adaptive rANS spec and primitives, model reset layouts, extracted tables |
-| `lz-core.md` | token grammar, match classes, context tables, model buffers, C-ready pseudocode |
-| `detect-models.md` | detection chunk/type/aux wire mapping, context dispatch, DXT/raw models, width hint |
-| `ldmf-blocks.md` | exact mtt0/mtt1 framing, record order, ldmf blob/state machine/VM, encoder side |
-| `encoder-core.md` | packer internals: matchfinder/parser, forward model events + backward rANS, detection, ldmf, threading |
-| `refdec-notes.md` | corrections to the Wave 2 docs found while writing the reference decoder |
-| `fuzz-notes.md` | differential/mutation fuzz and 88 feature probes; type-0x3e row bug and fix |
-| `refenc-notes.md` | Python encoder prototype design, verification, ratios, C porting plan |
-
-Whitepaper-style executable references:
-
-- [`tools/ref/lolz_refdec.py`](https://github.com/YadeWira/loly/blob/main/tools/ref/lolz_refdec.py) — validated Python decoder (5262 lines); used to correct and confirm all specs.
-- [`tools/ref/lolz_refenc.py`](https://github.com/YadeWira/loly/blob/main/tools/ref/lolz_refenc.py) — Python compressing encoder prototype (literals + greedy LZ, `cm=0`/`cm=1`, raw fallback).
-- [`tools/tables/extract_tables.py`](https://github.com/YadeWira/loly/blob/main/tools/tables/extract_tables.py) — deterministic extraction of the 77 static tables (25,898 bytes) into `src/c/lolz_tables.*`.
+The format is described in [`docs/FORMAT.md`](https://github.com/YadeWira/loly/blob/main/docs/FORMAT.md). The working reports, the
+Python prototypes and the table extractor used during development are no longer published
+in the repository. The generated static tables remain in `src/c/lolz_tables.*`.
 
 ## Notable findings
 

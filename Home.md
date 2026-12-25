@@ -132,7 +132,7 @@ tools/release/make_release.sh                 # build/stage release artifacts in
 - [[Container and folders|Container]] — `.llyc` format, v3 metadata, split volumes, safety rules.
 - [[OSREP and SREP filters|SREP]] — optional dedup pipeline inside containers (v7/v6, executable/library).
 - [[Format]] — the lolz v22c4b stream format at a glance.
-- [[Reverse engineering|Reverse-engineering]] — history, artifacts, reports in `docs/re/`.
+- [[Reverse engineering|Reverse-engineering]] — history and findings.
 - [[Safety and robustness|Safety-and-robustness]] — malformed inputs, atomic writes, fuzzing.
 - [[Building]] — toolchain, build targets, static/repro, tests, CI.
 - [[Source layout|Source-layout]] — where everything lives.
@@ -151,5 +151,5 @@ Repository docs: [`docs/CLI.md`](https://github.com/YadeWira/loly/blob/main/docs
 [`docs/BENCHMARKS.md`](https://github.com/YadeWira/loly/blob/main/docs/BENCHMARKS.md),
 [`docs/FILTERS-BENCH.md`](https://github.com/YadeWira/loly/blob/main/docs/FILTERS-BENCH.md),
 [`docs/PROJECT.md`](https://github.com/YadeWira/loly/blob/main/docs/PROJECT.md),
-[`docs/re/`](https://github.com/YadeWira/loly/tree/main/docs/re),
+[`docs/FORMAT.md`](https://github.com/YadeWira/loly/blob/main/docs/FORMAT.md),
 [`NEWS`](https://github.com/YadeWira/loly/blob/main/NEWS).

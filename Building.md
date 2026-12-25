@@ -83,8 +83,6 @@ tests/run_diff.sh -- tests/decoders/loly.sh        # 112 core fixtures (no Wine 
 tests/run_diff.sh -- tests/decoders/loly32.sh      # 112 through Linux x86 decoder-only
 tests/run_diff.sh --all --filter big_ -- tests/decoders/loly.sh   # 17 large fixtures (transient corpus)
 tests/encode/run_encode_diff.sh --quick            # 20 encode cases; needs Wine + reference binaries
-python3 -I tools/ref/lolz_refdec.py in.lolz out.bin # reference decoder
-python3 -I tools/ref/lolz_refenc.py in.bin out.lolz # reference encoder prototype
 ./build/loly selftest                              # 92 checks
 ```
 
