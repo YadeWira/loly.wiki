@@ -5,6 +5,7 @@ tag.
 
 | version | date | highlights |
 |---|---|---|
+| [v0.9.1](https://github.com/YadeWira/loly/releases/tag/v0.9.1) | 2026-12-25 | **Fixes a serious bug:** archiving a folder could leave files out and still report success. Check folder archives made with 0.9.0 or earlier with `list`. |
 | [v0.9.0](https://github.com/YadeWira/loly/releases/tag/v0.9.0) | 2026-12-25 | **New screen output.** `a`, `x` and `t` show a working block and end with a summary (sizes, time per stage, speed, peak memory, verification); `--no-color` and `NO_COLOR`. Windows: no more `?` in the progress on non-UTF-8 consoles. |
 | [v0.8.3](https://github.com/YadeWira/loly/releases/tag/v0.8.3) | 2026-12-25 | **Multithreaded decoding.** `x`, `t` and verification decode the streams of a multi-stream file on several threads; `--threads=1` decodes as before. Files are unchanged. Running out of memory for a dictionary is now reported instead of producing wrong output. |
 | [v0.8.2](https://github.com/YadeWira/loly/releases/tag/v0.8.2) | 2026-12-24 | **Speed.** `t`, `x` and `a --verify` of --osrep/--srep containers are many times faster on large files (512 MiB extraction: about 800 s to 21 s); OSREP 0.1.3 encodes on several threads with unchanged streams; the progress line names the filter at work. |
