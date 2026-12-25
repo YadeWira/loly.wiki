@@ -34,7 +34,8 @@ data that is not the input. `-gm01`/`-gm11`/`-gm21` on 24-bit raw content wrote 
 original unpacker crashes on, and loly cannot decode them either.
 
 **Is loly a clone of lolz?**
-No. It is an independent, MIT-licensed reconstruction of the **format** and CLI. The
+It is an unofficial reconstruction of the lolz **format** and CLI, built by reverse engineering
+the original programs (not clean-room). It is not affiliated with ProFrager. The
 decoder aims to reproduce every valid v22c4b stream byte-exact (see below for what is
 verified); the encoder produces streams that loly and the original decoder accepted in
 every 0.5.0 test. Original defects
@@ -183,6 +184,8 @@ Open an issue on GitHub with a minimal reproducer (input/stream/container, comma
 version). For crashes include message/exit code; never attach personal or copyrighted data.
 
 **License?**
-MIT for loly code/docs, see [`LICENSE`](https://github.com/YadeWira/loly/blob/main/LICENSE).
+MIT for the contributors' own work, see [`LICENSE`](https://github.com/YadeWira/loly/blob/main/LICENSE)
+and [`NOTICE`](https://github.com/YadeWira/loly/blob/main/NOTICE): some data tables and code structure come
+from the original binaries, and MIT grants no rights over that material.
 Vendored OSREP is MIT (`contrib/osrep/LICENSE`). Original lolz binaries and SREP are the
 property of their author and are not included.

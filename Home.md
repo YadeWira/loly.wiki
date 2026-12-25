@@ -15,8 +15,9 @@
 the closed-source universal compressor by ProFrager (Krinkels.org, 2016–2018; last public
 build 2018-12-30). The project appears abandoned by its creator (not confirmed) and only
 Windows binaries remain;
-loly keeps lolz streams readable **and writable** on current systems with an independent
-implementation in **FreePascal + C** (FreePascal for the safety-critical layer, C for codec
+loly keeps lolz streams readable **and writable** on current systems with its own
+implementation (unofficial, built by reverse engineering; see
+[NOTICE](https://github.com/YadeWira/loly/blob/main/NOTICE)) in **FreePascal + C** (FreePascal for the safety-critical layer, C for codec
 hot paths). No external dynamic libraries; OSREP 0.1.3 (MIT) is vendored in
 `contrib/osrep/`. Version **0.9.0** (new progress block and summary, `--no-color`; 0.8.3: multithreaded decoding: `x` and `t` several times faster on large files; 0.8.2: much faster filtered containers, OSREP 0.1.3; 0.8.1: one-file containers extract as files, safer -f; 0.8.0: solid containers, better ratio for images/audio/executables; macOS support theoretical; 0.7.0: opt-in `--rolz` and ROLZ decoding; 0.6.0: faster compression with automatic threads at levels 1-3, one progress bar per file, clearer messages, built with FreePascal 3.2.4; 0.5.2 limited extraction by free disk space instead of 256 MiB, short options; 0.5.1 brought the Windows XP x86 decoder and non-ASCII names on Windows; 0.5.0 brought
 decoder/encoder correctness fixes, smaller L4/L5 output and a default of one thread) is
